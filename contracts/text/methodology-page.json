@@ -31,6 +31,7 @@
       "name": "Metrics",
       "order": 0,
       "sources": [
+        "notes.composite_note",
         "metrics",
         "notes.how_to_read",
         "notes.timed_parts",

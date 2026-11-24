@@ -3,8 +3,8 @@ effective: '2026-11-08'
 name: '{name:test.r2e-gym}'
 category: workload
 notes:
-  what_this_measures: The result covers environment reset, snapshot creation, restore, tool calls and
-    reward checks; no model runs.
+  what_this_measures: The result covers the tool calls of replayed rollouts, each timed by the sandbox's own clock;
+    no model runs.
   how_to_read: The {param:r2e-gym.statistics.primary} summarizes successful trials in the axis unit;
     {direction:tool_time}.
   summary: Rollouts of one coding task share a prepared snapshot. No model is called.
@@ -150,7 +150,7 @@ procedure:
   - id: create
     name: '{name:stage.create}'
     label: '{name:stage.create}'
-    show: stack
+    show: hidden
     action: Start sandbox 1 from the provider's prepared copy of the standard image with the snapshots capability requested.
     timer:
       from: the create request
@@ -168,7 +168,7 @@ procedure:
   - id: reset
     name: Reset
     label: Reset
-    show: stack
+    show: hidden
     action: After an untimed upload of {name:test.r2e-gym}'s four tools, run {name:test.r2e-gym}'s environment
       reset commands in order as `timeout 120 <command>` under `sh -c` in /testbed, each in its own script
       started in the background; any exit code is accepted.
@@ -184,7 +184,7 @@ procedure:
   - id: snapshot
     name: '{name:stage.snapshot}'
     label: '{name:stage.snapshot}'
-    show: stack
+    show: hidden
     action: Create a snapshot of sandbox 1, sent after the reset script ended with nothing sent in between.
     timer:
       from: the snapshot request
@@ -197,7 +197,7 @@ procedure:
   - id: restore
     name: '{name:stage.create-from-snapshot}'
     label: Create from snapshot
-    show: stack
+    show: hidden
     action: For each of sandboxes 2 to 5, create a sandbox from the snapshot once the previous sandbox
       is confirmed gone.
     timer:
@@ -234,7 +234,7 @@ procedure:
   - id: reward
     name: '{name:stage.reward}'
     label: '{name:stage.reward}'
-    show: stack
+    show: hidden
     action: After an untimed command reads the rollout's patch, run {name:test.r2e-gym}'s reward command
       (`timeout 300 bash /root/run_tests.sh`).
     timer:
@@ -252,7 +252,7 @@ procedure:
   - id: destroy
     name: '{name:stage.destroy}'
     label: '{name:stage.destroy}'
-    show: stack
+    show: hidden
     action: After each sandbox's last command, destroy it. After
       the last sandbox, delete the snapshot and check it is gone, untimed.
     timer:

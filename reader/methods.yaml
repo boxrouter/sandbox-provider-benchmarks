@@ -309,9 +309,17 @@ methods:
     headline: Composite time
     notes:
       introduction: '{param:content.index_copy.details.time.what_this_measures}'
+      composite_note: |-
+        We acknowledge it is reductive to assign an overall metric to all providers, but given how ubiquitous composite scores are in the currently existing benchmarks, we decided to display it as well. We considered several ways of aggregating our measurements into a single statistic, each with its own tradeoffs.
+
+        Taking an arithmetic mean of times or costs over each workload would mean longer workloads are weighed excessively (if Provider A is 10x faster than B for a 5 second task, and Provider B is 10x faster than A for a 5 hour task, then they should be weighed equally).
+
+        Many model benchmarks do use arithmetic means in their indices, but they do so with measurements taken from 0-100, which are typically success rates.
+
+        Model task success rates simply do not translate to sandboxes and scores of 0-100 obfuscate the measurements performed, so they were not used on the main benchmarks page.
       page_headline: Composite time and cost
       page_introduction: Measures each provider’s execution times and sandbox costs across coding and CI workloads, combined into one composite time and one composite cost.
-      metric: "{name:index.time-index} is the unweighted geometric mean of a provider's workload times across the workloads in the selected scope. Because the composite is reported as a concrete time rather than normalized to a 0–100 score or indexed to a reference provider, adding or removing another provider does not alter any provider's composite time when all units are completed."
+      metric: "{name:index.time-index} is the unweighted geometric mean of a provider's workload times across the workloads in the selected scope. The composite is a concrete time, not a score normalized to 0–100 or indexed to a reference provider, so adding or removing a provider does not change any other provider's composite time, provided every provider completes every unit."
       calculation: |-
         Aggregation proceeds in two geometric-mean levels so neither long-running units nor multi-unit workloads dominate the index:
 
@@ -368,8 +376,6 @@ methods:
       how_to_read: '{param:content.index_copy.details.cost.how_to_read}'
       cost_summary: '{param:content.index_copy.description}'
       cost_how_to_read: The bar shows the geometric mean of a provider's workload costs in USD across the selected scope; lower is better.
-      limitations:
-      - Requires a provider-reported or list-rate-calculated cost for every counted trial; if any counted trial lacks a provider-sourced cost or has a zero unit cost, the provider has no composite cost.
   time-vs-cost:
     notes:
       introduction: '{param:content.index_copy.details.time_vs_cost.what_this_measures}'
