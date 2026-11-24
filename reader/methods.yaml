@@ -117,9 +117,9 @@ common:
         A trial fails as a provider error if `fio` exits non-zero, if the `fio` download does not match its SHA-256, or if the data-file check finds fewer than 99.9% distinct 4 KiB blocks or compression below {param:measured.parameters.workload.min_zlib_ratio}. A measured interval under {duration:measured.parameters.workload.min_interval_seconds} or a `fio` error in its output is counted as BoxRouter's and left out of the results.
     overview:
       limit_guest_clock: All three input workloads measure in-sandbox step execution on the guest clock, while sandbox creation, image preparation and per-call API time are measured separately in {name:section.sandbox-operations}.
-      omitted_when: if any of its counted trials in the scope lacks a provider-sourced cost, if any unit's cost on the selected statistic is zero (so the geometric mean is undefined), or if the provider completed no units in the scope.
+      omitted_when: if it has no provider-sourced cost on any unit of a workload in the scope, if any unit's cost on the selected statistic is zero (so the geometric mean is undefined), or if the provider completed no units in the scope.
     workloads:
-      ranking: 'A provider enters the workload ranking once every unit (task) of the workload is complete, and it also requires a provider-sourced cost.'
+      ranking: 'A provider enters the workload ranking once every unit (task) of the workload is complete, and it also requires a provider-sourced cost on at least one unit; a unit without one is substituted.'
 methods:
   common:
     notes:
@@ -238,7 +238,7 @@ methods:
 
         **Missing Units:** A provider cannot improve its value by failing a unit. A geometric mean needs positive values over the same unit set for every compared provider, and dropping a unit where a provider failed would let that provider improve its workload value by failing its slowest task.
 
-        So when a provider completes at least one unit of a workload but has no successful trials on a unit, its value on that unit is filled with the slowest time (and highest cost) observed on the unit across all providers that completed it, and the result carries a substitution note.
+        So when a provider completes at least one unit of a workload but has no successful trials on a unit, its value on that unit is filled with the slowest time (and highest cost) observed on the unit across all providers that completed it, and the result carries a substitution note. A unit on which the provider has trials but no provider-sourced cost has its cost filled the same way.
 
         **Overview Composites:** On {name:section.overview}, {name:index.time-index} and {name:index.cost-index} take a second unweighted geometric mean across the workload values in the selected scope.
       stage_rule: |-
@@ -285,16 +285,18 @@ methods:
       workload_cost: |-
         **Workload Cost:** A workload's cost is the geometric mean of its unit costs. On a multi-unit workload's All view, a provider's workload cost is the unweighted geometric mean of its per-unit costs under the selected statistic, across all units completed by at least one provider.
 
-        If a provider completed at least one unit in the workload but has no successful trials on a unit, its cost on that unit is the highest unit cost observed on it across all providers that completed it. This matches the missing-unit substitution in {name:page.common}.
+        If a provider completed at least one unit in the workload but has no successful trials on a unit, or has no provider-sourced cost on it, its cost on that unit is the highest unit cost observed on it across all providers that have one. This matches the missing-unit substitution in {name:page.common}.
 
         **Composite Cost:** The overview's composite cost averages workload costs the same way. On {name:section.overview}, {name:index.cost-index} is the unweighted geometric mean of a provider's workload costs across the workloads in the selected scope. A workload a provider has no result on is left out of its composite.
 
         **Shared Units:** In {name:index.time-vs-cost}, each provider's {name:index.time-index} coordinate is computed over the same set of costed units that enter its {name:index.cost-index} coordinate, so both axes compare the same units.
       stage_cost: '**Stage Cost:** A stage''s share of the cost follows its share of the time. When a workload chart splits a unit''s time bar into stages (such as {name:stage.read}, {name:stage.write}, {name:stage.install}, {name:stage.lint}, {name:stage.build}, and {name:stage.test}), each stage is assigned a share of the unit''s displayed cost in proportion to its share of the total stage time, under the same statistic:'
       missing_costs: |-
-        **Missing Costs:** One missing sandbox cost removes the provider's cost for the whole view. If any sandbox in a trial lacks a provider-sourced cost, that trial has no cost.
+        **Missing Costs:** One missing sandbox cost removes the cost of the whole trial. If any sandbox in a trial lacks a provider-sourced cost, that trial has no cost, and a unit with such a trial has no cost of its own.
 
-        If any counted trial in a unit or composite scope lacks a cost, or any unit's cost on the selected statistic is zero (which leaves the geometric mean undefined), the provider has no cost for that view and is listed under {param:content.ranking_statuses.not_displayed.label}.
+        On a single unit's view, a unit with a trial that lacks a cost has no cost. On a workload's All view and in a composite, for this metric, missing traces and jobs are substituted with the highest provider cost on this trace or job, and the page marks each substituted unit.
+
+        If the provider has no cost on any unit of a workload, or any unit's cost on the selected statistic is zero (which leaves the geometric mean undefined), the provider has no cost for that view and is listed under {param:content.ranking_statuses.not_displayed.label}.
 
         **Priced Sections:** Cost is published for workloads and the composites built on them. That covers the workloads ({name:test.deepswe}, {name:test.terminal-bench-4-0}, {name:test.ci-jobs}, and {name:test.r2e-gym}) and their composites ({name:index.cost-index}, {name:index.time-vs-cost}, and the cost scores on provider pages). {name:section.sandbox-operations} and {name:section.machine-performance} show no cost.
       comparing_models: |-
@@ -328,7 +330,7 @@ methods:
 
         Like {name:index.time-index}, {name:index.cost-index} aggregates in two geometric-mean steps:
 
-        - Within each workload, a provider's workload cost is the geometric mean of its per-unit costs across all units completed by at least one provider, substituting the highest observed unit cost when a provider failed a unit.
+        - Within each workload, a provider's workload cost is the geometric mean of its per-unit costs across all units completed by at least one provider, substituting the highest observed unit cost when a provider failed a unit or has no provider-sourced cost on it.
         - Across workloads in the selected scope, {name:index.cost-index} is the unweighted geometric mean of those workload costs, over the workloads the provider has a cost for; a workload it has no result on is left out.
 
         In {name:index.time-vs-cost}, each provider is plotted by two coordinates: Time Over the Costed Units ({axis:time-index}, lower is better) and Composite Cost ({axis:cost-index}, in USD, lower is better). Providers down and to the left deliver both faster execution and lower billed cost, forming the Pareto frontier.
