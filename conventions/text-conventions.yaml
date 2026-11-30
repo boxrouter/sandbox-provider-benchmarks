@@ -693,6 +693,9 @@ naming:
   form: title
   retired_words:
   - typical
+  # Exact texts that keep a retired word: Andre's own sentence for the Nearest Size line (2026-11-25, "don't match the typical 2 vCPU / 4 GiB and 4 vCPU / 8 GiB machine sizes"). Any other text, and any change to this one, is scanned.
+  retired_word_exceptions:
+  - '{marker} {providers} {verb} the typical {sizes} machine {size_word}.'
   clock_name_forbidden_words:
   - runner
   title_case_kinds:
@@ -2402,7 +2405,7 @@ presentation:
       - presentation.panel
     target: scope
   - id: failed-trial-lines
-    text: In a failure list, each unit has one row per distinct error, started with the owner's fact_trial_error label and showing how many trials hit it (fact_failed_trial_one or fact_failed_trial_many), and the row opens to the sandbox ids that hit that error, as one line that starts with the owner's fact_sandbox_id label for one sandbox or fact_sandbox_ids for several, then the ids in monospace. Only an unresolved result lists failures, and a result with any successful trial lists none. A listed trial's error and evidence are read directly from its published record, never written per result by an agent. A trial counted as excluded opens to the exclusion's own reason, never to an error, so a trace that does not replay never reads as a provider failure. Every unresolved id stays listed under its error; recovered attempts stay out of the list.
+    text: In a failure list, each unit has one row per distinct error, started with the owner's fact_trial_error label and showing how many trials hit it (fact_failed_trial_one or fact_failed_trial_many), and the row opens to the provider's own sandbox ids (as its console and API name them) that hit that error, as one line that starts with the owner's fact_sandbox_id label for one sandbox or fact_sandbox_ids for several, then the ids in monospace. Only an unresolved result lists failures, and a result with any successful trial lists none. A listed trial's error and evidence are read directly from its published record, never written per result by an agent. A trial counted as excluded opens to the exclusion's own reason, never to an error, so a trace that does not replay never reads as a provider failure. Every unresolved id stays listed under its error; recovered attempts stay out of the list.
     severity: error
     predicate:
       kind: schema

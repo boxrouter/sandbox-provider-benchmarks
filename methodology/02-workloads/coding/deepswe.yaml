@@ -35,7 +35,7 @@ environment:
     vcpu: 4
     memory_gib: 8
   image:
-    reference: ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+    reference: ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
     modification: None. Before the first timed step, an untimed setup clones each task's repository at its pinned commit and installs its dependencies, with nothing added to the image.
   network: A proxy started in the sandbox refuses every host, as {name:test.deepswe}'s own harness did.
   lifetime_seconds: 1500
@@ -62,7 +62,7 @@ procedure:
   - id: read
     name: '{name:stage.read}'
     description: Commands that match none of the other stages' patterns. A command's stage comes from
-      the patterns in the parameters' protocol.json (groups).
+      matching its text against the patterns of each stage.
     record_steps:
     - cmd
   - id: write
@@ -162,7 +162,7 @@ interpretation:
   - A proxy in the sandbox refuses every host; no provider network policy is requested.
   caveats:
   - Trace and patch files are fetched by trial id from the public {name:test.deepswe} trial endpoints
-    named in the parameters' protocol.json and are not republished; the upstream setup source states no
+    and are not republished; the upstream setup source states no
     licence for them, so no licence claim is made for the fetched data.
   - A command that crashes still shows its abort in its output.
 validity_checks:
@@ -196,12 +196,11 @@ source:
   dataset_version: v1.1
   ids:
   - trace set sha256:98c823186807e15d07b67b937220f29372f45d1248055740613eeee5bdd77910
-  - '10 tasks (the run''s configuration selects which tasks to run, 5 by default): abs-stepped-slices, actionlint-action-pinning-lint, adaptix-name-mapping-aliases, aiomonitor-task-snapshots-diff,
-    awilix-async-container-initialization, cliffy-config-file-parsing, mobly-grouped-test-barriers, tengo-callable-instance-isolation,
-    tengo-destructuring-bindings, yjs-map-conflict-detection'
-  - '10 traces: each task pairs with one trace from one model configuration and is replayed for the number of trials
+  - '5 tasks: adaptix-name-mapping-aliases, aiomonitor-task-snapshots-diff, awilix-async-container-initialization,
+    mobly-grouped-test-barriers, yjs-map-conflict-detection'
+  - '5 traces: each task pairs with one trace from one model configuration and is replayed for the number of trials
     that the run''s configuration sets; the per-trace trial ids and the repository, the commit and the setup
-    commands of each task are in the parameters'' workloads.json'
+    commands of each task are published with this benchmark''s procedure'
   licence: unknown
   venue_terms:
   - '{name:test.deepswe}'

@@ -44,7 +44,7 @@ procedure:
   - id: standard
     label: Standard
     parameters:
-      base_image: ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+      base_image: ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
     description: The workload uses the {param:image-build-2vcpu-4gib.procedure.variants.0.label}
       configuration.
     notes:
@@ -180,7 +180,7 @@ failure_policy:
   - A failure shown not to be the provider's; retain the trial with its reason.
 parameters:
   path: parameters/image-build-2vcpu-4gib/
-  sha256: 0c26227ffc5437b848c709874be13e9795588ae1fdaf49c50a36f1af03295d62
+  sha256: 28ad0f9fa46cdae344d23e25dd22453d96b977202c1a985dc92187b2beb93e83
 interpretation:
   what_to_do: Compare how build time grows with the image a team brings, from the standard image to large
     data-science and repository images.
@@ -218,7 +218,7 @@ source:
   - image-build/igel
   - image-build/yjs
   - image-build/dasel
-  - standard sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+  - standard sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
   - python sha256:2e13bb9164213e8dec5adf78bc63bb710054c4b656800e29a25f756ed2fa18ae
   - node sha256:f9b3548b20b15b705b66aeecaeac7dd690c73d5e4661357aac02e60e3d38c88a
   - go sha256:8aa2821993207ae840ce09e4223217efcd14e01f71525db734faf4232bd59999

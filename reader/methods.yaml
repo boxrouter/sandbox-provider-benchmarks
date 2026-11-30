@@ -32,7 +32,7 @@ common:
         The {name:tab.create} tab measures that startup wait, Time to Interactive (TTI), by starting one sandbox per trial ({name:test.sequential-tti}). A second launch pattern, a parallel wave of sandboxes started at the same moment ({name:test.burst-tti}), is defined but not tested yet.
 
         Every sandbox starts from an image the provider already holds. BoxRouter prepares the pinned standard image once in each provider account, as that provider's own template, snapshot or image, and every `create` boots from that prepared copy. No image is built or pulled during the timed `create`, so {name:test.sequential-tti} measures starting a sandbox, not preparing an image.
-      limit_layer: Provider image caches and warm pools stay enabled, so a sandbox may reuse provider state. Cold image builds are not part of this test; the image-build benchmark that will measure them is not tested yet.
+      limit_layer: Provider image caches and warm pools stay enabled, so a sandbox may reuse provider state.
     files:
       opening: |-
         Coding agents and build tools constantly inspect directory trees and read or write small source files through a sandbox provider's file API.
@@ -79,7 +79,7 @@ common:
       snapshot_stage_end: Snapshot operation completes and the call returns
     reconnect:
       opening: |-
-        Stateless serverless workers, webhook handlers, and agents recovering from a process restart or a deploy cannot reuse an in-memory sandbox handle; instead, a fresh client process attaches to the running sandbox by its ID and issues its first command. The benchmark does not yet start a new process for each round.
+        Stateless serverless workers, webhook handlers, and agents recovering from a process restart or a deploy cannot reuse an in-memory sandbox handle; instead, a fresh client process attaches to the running sandbox by its ID and issues its first command.
 
         The {name:tab.reconnect} benchmark measures that cold-client attach path ({name:test.reconnect}): in each trial, one sandbox is started and {param:measured.procedure.variants.0.parameters.rounds} sequential rounds each look the sandbox up by ID to get a new handle, then run `true` through it.
     previews:
@@ -104,7 +104,7 @@ common:
       prepare: Download and check `fio`, check `/workspace/fio` for `O_DIRECT` support and free space, and pre-write the {size:measured.parameters.workload.file_bytes} `data.bin` file (untimed).
       finish: run post-trial cache/compression checks and destroy sandbox (untimed).
       rejects_direct_io: providers whose `/workspace` rejects `O_DIRECT` are not measured
-      limit_checks: Each trial records the sandbox's facts in the raw data. No diagnostic check adds a note to a result yet.
+      limit_checks: Each trial records the sandbox's facts in the raw data.
       limit_cached_files: These tests measure sustained, high-queue-depth `O_DIRECT` throughput and IOPS on a {size:measured.parameters.workload.file_bytes} file, while everyday operations on small cached files are measured in {name:tab.files} and {name:tab.filesystem}.
       limit_batch_load: '[[when measured.procedure.concurrency.trials_in_parallel > 1: Trials run concurrently per provider, up to {param:measured.procedure.concurrency.trials_in_parallel} at once, so sandboxes in the batch can share host storage bandwidth when the provider places them on the same backing host.]]'
       shared_procedure: |-
@@ -117,9 +117,9 @@ common:
         A trial fails as a provider error if `fio` exits non-zero, if the `fio` download does not match its SHA-256, or if the data-file check finds fewer than 99.9% distinct 4 KiB blocks or compression below {param:measured.parameters.workload.min_zlib_ratio}. A measured interval under {duration:measured.parameters.workload.min_interval_seconds} or a `fio` error in its output is counted as BoxRouter's and left out of the results.
     overview:
       limit_guest_clock: All three input workloads measure in-sandbox step execution on the guest clock, while sandbox creation, image preparation and per-call API time are measured separately in {name:section.sandbox-operations}.
-      omitted_when: if any of its counted trials in the scope lacks a provider-sourced cost, if any unit's cost on the selected statistic is zero (so the geometric mean is undefined), or if the provider completed no units in the scope.
+      omitted_when: if it has no provider-sourced cost on any unit of a workload in the scope, if any unit's cost on the selected statistic is zero (so the geometric mean is undefined), or if the provider completed no units in the scope.
     workloads:
-      ranking: 'A provider enters the workload ranking once every unit (task) of the workload is complete, and it also requires a provider-sourced cost.'
+      ranking: 'A provider enters the workload ranking once every unit (task) of the workload is complete, and it also requires a provider-sourced cost on at least one unit; a unit without one is substituted.'
 methods:
   common:
     notes:
@@ -131,11 +131,11 @@ methods:
 
         **Provider Settings:** The only settings that differ by provider are the region, the runtime class where a provider offers more than one (Modal runs on its VM class and Daytona on its container class), a 10 GiB disk where a provider's default disk is too small for the standard image, and how fast trials are started.
 
-        **Region:** Every provider runs in a US region. Boat, which is not tested yet, has no US region and no region selector; when it is tested its sandboxes will run in the EU, and its results will be labeled with that region and carry a note on the transatlantic round trip.
+        **Region:** Every provider runs in a US region, except Boat, which has no US region and no region selector and runs in the EU.
 
         **Sandbox Size:** Each benchmark asks for a {machine:measured.environment.size} sandbox unless its methodology page states another size, as a ceiling the sandbox may not exceed.
 
-        **{param:content.ranking_statuses.nearest_size.label}:** Where a provider has no size that matches, the benchmark runs on its nearest larger size and the result says so: operation results are flagged with that size, and machine-performance and workload results show both sizes.
+        **{param:content.ranking_statuses.nearest_size.label}:** Where a provider has no size that matches, the benchmark runs on its nearest larger size and the result says so: its value carries a footnote, and its drill-down shows both sizes.
 
         **Images:** Every image is pinned by digest and prepared in each provider account before the benchmark run starts, as the provider's own template, snapshot or image. Standard benchmarks use the BoxRouter standard image, pinned by its SHA-256 digest ({hash:sha256|measured.environment.image.reference}), and no image is built or pulled inside a timed step. The digest is part of this methodology.
 
@@ -178,8 +178,6 @@ methods:
         **Clock Wrapper:** A one-line shell wrapper reads the sandbox's clock with the shell's date command, in nanoseconds, just before and just after the command and returns both on a trailer line on standard error; runtime is their difference. It also reads `/proc/uptime` outside that span, which stands still while a sandbox is paused and is used to check that a sandbox really stood idle.
       failure_policy: |-
         **Published Results:** Speed and cost figures come from successful trials only. Every other attempt is in the published trial data with its outcome, its owner and the step that ended it; only trials that BoxRouter's own faults ended are left out, and they are counted on each result. Every published figure comes from one run.
-
-        **Reliability:** Provider failure rates will be measured separately, in the {name:section.reliability} benchmark, which is not run yet.
 
         **Outcomes:** Every trial ends in one of these outcomes.
 
@@ -238,7 +236,7 @@ methods:
 
         **Missing Units:** A provider cannot improve its value by failing a unit. A geometric mean needs positive values over the same unit set for every compared provider, and dropping a unit where a provider failed would let that provider improve its workload value by failing its slowest task.
 
-        So when a provider completes at least one unit of a workload but has no successful trials on a unit, its value on that unit is filled with the slowest time (and highest cost) observed on the unit across all providers that completed it, and the result carries a substitution note.
+        So when a provider completes at least one unit of a workload but has no successful trials on a unit, its value on that unit is filled with the slowest time (and highest cost) observed on the unit across all providers that completed it, and the result carries a substitution note. A unit on which the provider has trials but no provider-sourced cost has its cost filled the same way.
 
         **Overview Composites:** On {name:section.overview}, {name:index.time-index} and {name:index.cost-index} take a second unweighted geometric mean across the workload values in the selected scope.
       stage_rule: |-
@@ -285,16 +283,18 @@ methods:
       workload_cost: |-
         **Workload Cost:** A workload's cost is the geometric mean of its unit costs. On a multi-unit workload's All view, a provider's workload cost is the unweighted geometric mean of its per-unit costs under the selected statistic, across all units completed by at least one provider.
 
-        If a provider completed at least one unit in the workload but has no successful trials on a unit, its cost on that unit is the highest unit cost observed on it across all providers that completed it. This matches the missing-unit substitution in {name:page.common}.
+        If a provider completed at least one unit in the workload but has no successful trials on a unit, or has no provider-sourced cost on it, its cost on that unit is the highest unit cost observed on it across all providers that have one. This matches the missing-unit substitution in {name:page.common}.
 
         **Composite Cost:** The overview's composite cost averages workload costs the same way. On {name:section.overview}, {name:index.cost-index} is the unweighted geometric mean of a provider's workload costs across the workloads in the selected scope. A workload a provider has no result on is left out of its composite.
 
         **Shared Units:** In {name:index.time-vs-cost}, each provider's {name:index.time-index} coordinate is computed over the same set of costed units that enter its {name:index.cost-index} coordinate, so both axes compare the same units.
       stage_cost: '**Stage Cost:** A stage''s share of the cost follows its share of the time. When a workload chart splits a unit''s time bar into stages (such as {name:stage.read}, {name:stage.write}, {name:stage.install}, {name:stage.lint}, {name:stage.build}, and {name:stage.test}), each stage is assigned a share of the unit''s displayed cost in proportion to its share of the total stage time, under the same statistic:'
       missing_costs: |-
-        **Missing Costs:** One missing sandbox cost removes the provider's cost for the whole view. If any sandbox in a trial lacks a provider-sourced cost, that trial has no cost.
+        **Missing Costs:** One missing sandbox cost removes the cost of the whole trial. If any sandbox in a trial lacks a provider-sourced cost, that trial has no cost, and a unit with such a trial has no cost of its own.
 
-        If any counted trial in a unit or composite scope lacks a cost, or any unit's cost on the selected statistic is zero (which leaves the geometric mean undefined), the provider has no cost for that view and is listed under {param:content.ranking_statuses.not_displayed.label}.
+        On a single unit's view, a unit with a trial that lacks a cost has no cost. On a workload's All view and in a composite, for this metric, missing traces and jobs are substituted with the highest provider cost on this trace or job, and the page marks each substituted unit.
+
+        If the provider has no cost on any unit of a workload, or any unit's cost on the selected statistic is zero (which leaves the geometric mean undefined), the provider has no cost for that view and is listed under {param:content.ranking_statuses.not_displayed.label}.
 
         **Priced Sections:** Cost is published for workloads and the composites built on them. That covers the workloads ({name:test.deepswe}, {name:test.terminal-bench-4-0}, {name:test.ci-jobs}, and {name:test.r2e-gym}) and their composites ({name:index.cost-index}, {name:index.time-vs-cost}, and the cost scores on provider pages). {name:section.sandbox-operations} and {name:section.machine-performance} show no cost.
       comparing_models: |-
@@ -309,9 +309,17 @@ methods:
     headline: Composite time
     notes:
       introduction: '{param:content.index_copy.details.time.what_this_measures}'
+      composite_note: |-
+        We acknowledge it is reductive to assign an overall metric to all providers, but given how ubiquitous composite scores are in the currently existing benchmarks, we decided to display it as well. We considered several ways of aggregating our measurements into a single statistic, each with its own tradeoffs.
+
+        Taking an arithmetic mean of times or costs over each workload would mean longer workloads are weighed excessively (if Provider A is 10x faster than B for a 5 second task, and Provider B is 10x faster than A for a 5 hour task, then they should be weighed equally).
+
+        Many model benchmarks do use arithmetic means in their indices, but they do so with measurements taken from 0-100, which are typically success rates.
+
+        Model task success rates simply do not translate to sandboxes and scores of 0-100 obfuscate the measurements performed, so they were not used on the main benchmarks page.
       page_headline: Composite time and cost
       page_introduction: Measures each provider’s execution times and sandbox costs across coding and CI workloads, combined into one composite time and one composite cost.
-      metric: "{name:index.time-index} is the unweighted geometric mean of a provider's workload times across the workloads in the selected scope. Because the composite is reported as a concrete time rather than normalized to a 0–100 score or indexed to a reference provider, adding or removing another provider does not alter any provider's composite time when all units are completed."
+      metric: "{name:index.time-index} is the unweighted geometric mean of a provider's workload times across the workloads in the selected scope. The composite is a concrete time, not a score normalized to 0–100 or indexed to a reference provider, so adding or removing a provider does not change any other provider's composite time, provided every provider completes every unit."
       calculation: |-
         Aggregation proceeds in two geometric-mean levels so neither long-running units nor multi-unit workloads dominate the index:
 
@@ -320,7 +328,7 @@ methods:
 
         Like {name:index.time-index}, {name:index.cost-index} aggregates in two geometric-mean steps:
 
-        - Within each workload, a provider's workload cost is the geometric mean of its per-unit costs across all units completed by at least one provider, substituting the highest observed unit cost when a provider failed a unit.
+        - Within each workload, a provider's workload cost is the geometric mean of its per-unit costs across all units completed by at least one provider, substituting the highest observed unit cost when a provider failed a unit or has no provider-sourced cost on it.
         - Across workloads in the selected scope, {name:index.cost-index} is the unweighted geometric mean of those workload costs, over the workloads the provider has a cost for; a workload it has no result on is left out.
 
         In {name:index.time-vs-cost}, each provider is plotted by two coordinates: Time Over the Costed Units ({axis:time-index}, lower is better) and Composite Cost ({axis:cost-index}, in USD, lower is better). Providers down and to the left deliver both faster execution and lower billed cost, forming the Pareto frontier.
@@ -368,8 +376,6 @@ methods:
       how_to_read: '{param:content.index_copy.details.cost.how_to_read}'
       cost_summary: '{param:content.index_copy.description}'
       cost_how_to_read: The bar shows the geometric mean of a provider's workload costs in USD across the selected scope; lower is better.
-      limitations:
-      - Requires a provider-reported or list-rate-calculated cost for every counted trial; if any counted trial lacks a provider-sourced cost or has a zero unit cost, the provider has no composite cost.
   time-vs-cost:
     notes:
       introduction: '{param:content.index_copy.details.time_vs_cost.what_this_measures}'
@@ -412,11 +418,7 @@ methods:
       setup: |-
         Each trial uses a sandbox started from BoxRouter's pinned standard image, with outbound requests refused by a proxy inside the sandbox.
       workload: |-
-        The parameters hold ten traces from `datacurve-ai/deep-swe`, one per task. Five of them replay on the standard image, and the run replays those five: adaptix-name-mapping-aliases, aiomonitor-task-snapshots-diff, awilix-async-container-initialization, mobly-grouped-test-barriers and yjs-map-conflict-detection.
-
-        The other five need the Go toolchain, Deno or gcc, which the standard image does not include, so they are not tested yet.
-
-        Candidate traces exclude\1
+        The workload replays five single-agent traces from `datacurve-ai/deep-swe`, one per task: adaptix-name-mapping-aliases, aiomonitor-task-snapshots-diff, awilix-async-container-initialization, mobly-grouped-test-barriers and yjs-map-conflict-detection.
       trial_steps: '[[steps: create]]Create sandbox; then [[untimed]]clone the task and install its dependencies (untimed); then [[steps: proxy_start]]start loopback deny proxy (untimed); then [[steps: commands]]replay each trace command in order, one call each, in `/app` ({name:stage.read}, {name:stage.write}, {name:stage.install}, {name:stage.build}, {name:stage.test}); then [[steps: patch_check]]verify final git patch SHA-256 (untimed); then [[steps: destroy]]destroy sandbox.'
       cost_how_to_read: '{param:reader.common.blocks.common.cost_reading} {param:content.fact_list.fact_cost_split_rule}'
       limitations:
@@ -474,7 +476,7 @@ methods:
       setup: |-
         Each trial uses a sandbox started from BoxRouter's pinned standard image, with the provider's default open network. An untimed setup checks out the benchmark repository at its pinned commit, copies in the task's environment files and installs its dependencies; the replayed steps run as root.
       workload: |-
-        The parameters hold ten Harbor sessions, one per task. Five of them replay on the standard image, and the run replays those five: cargo-flight-dispatch, glycan-ms2-elucidation, production-planning, roy-polymorph-cn and session-window-debug. Four tasks need toolchains that the standard image does not include, and batched-eval-parity diverges on a float comparison, so they are not tested yet.
+        The workload replays five Harbor sessions, one per task: cargo-flight-dispatch, glycan-ms2-elucidation, production-planning, roy-polymorph-cn and session-window-debug.
       trial_steps: '[[steps: create]]Create sandbox; then [[untimed]]check out the benchmark repository, copy in the task''s environment files and install dependencies (untimed); then [[steps: steps]]replay all recorded `Bash`, `Edit` (`perl`), and `Write` (`base64`) steps ({name:stage.read}, {name:stage.write}, {name:stage.install}, {name:stage.build}, {name:stage.test}); then [[steps: destroy]]destroy sandbox.'
       cost_how_to_read: '{param:reader.common.blocks.common.cost_reading} {param:content.fact_list.fact_cost_split_rule}'
       limitations:
@@ -541,7 +543,7 @@ methods:
       setup: |-
         Sandbox 1 starts from BoxRouter's pinned standard image. An untimed setup downloads the task's prepared environment archive, pinned by SHA-256, unpacks it and installs the four tools. The four rollout sandboxes are restored from sandbox 1's snapshot.
       workload: |-
-        The parameters hold {count:measured.procedure.variants} tasks from `R2E-Gym/R2E-Gym`, each with four recorded rollouts (run1 to run4). The run replays the five tasks that have a prepared archive: numpy-masked-method-lookup, numpy-issubdtype-abstract-types, numpy-apply-axis-empty, numpy-strided-custom-dtype and coveragepy-behavior-flag-rename; the other five are not tested yet.
+        The workload replays five tasks from `R2E-Gym/R2E-Gym`, each with four recorded rollouts (run1 to run4): numpy-masked-method-lookup, numpy-issubdtype-abstract-types, numpy-apply-axis-empty, numpy-strided-custom-dtype and coveragepy-behavior-flag-rename.
 
         The rollouts include both passing (`reward = 1`) and failing (`reward = 0`) runs, mirroring a GRPO training batch where candidate rollouts vary in length and outcome.
       trial_steps: '[[steps: create]]Create sandbox 1, [[steps: reset]]run R2E-Gym''s 17-command reset, [[steps: snapshot]]snapshot and destroy sandbox 1 ({name:stage.setup}); then [[steps: restore]]for each of four rollouts, restore a sandbox from the snapshot ({name:stage.create-from-snapshot}), [[steps: tool_calls]]replay recorded tool calls ({name:stage.read}, {name:stage.run}, {name:stage.write} and {name:stage.finish} calls), [[untimed]]verify the git patch (untimed), [[steps: reward]]run the test suite ({name:stage.reward}), [[steps: destroy]]and destroy the sandbox ({name:stage.destroy}); then [[untimed]]delete the snapshot (untimed).'
@@ -655,7 +657,7 @@ methods:
       - Downloading Go, rustup, uv, Temurin JDK, Maven and `apt` build packages that GitHub's hosted ubuntu-latest image pre-installs makes {name:stage.install} longer here than on a hosted GitHub runner.
       - The suite covers one representative workflow per language on Linux x86-64 (`linux/amd64`) only.
       - The gin test suite binds port 8080, which collides with the port Blaxel reserves for its internal sandbox API.
-      - Blaxel stores the sandbox filesystem entirely in RAM, and BoxRouter does not yet mount external volumes on Blaxel, which limits disk-heavy Rust builds such as spotify-player.
+      - Blaxel stores the sandbox filesystem entirely in RAM, which limits disk-heavy Rust builds such as spotify-player.
       statistics_rules: |-
         {param:reader.common.blocks.common.statistics_citation}
 
@@ -740,7 +742,7 @@ methods:
         Each trial launches N sandboxes in parallel from the provider's prepared copy of BoxRouter's pinned standard image, with nothing added to the image in any trial. Bursts on a provider run one at a time, so only one burst's N sandboxes are in flight at once.
       trial_steps: '[[untimed]]Initialize N provider creation contexts (untimed); then [[steps: create]]dispatch N asynchronous `create` calls together ({name:stage.create}); then [[steps: ready]]as each `create` call returns, run `true` and retry transient not-ready errors ({param:measured.procedure.stages.1.name}); then [[steps: size_probe]]probe the sandbox sizes (untimed) [[steps: destroy]]and destroy all N sandboxes together.'
       limitations:
-      - The N sandboxes in a burst contend with one another by design and are not comparable to sequential starts; burst sizes above the concurrency limit of BoxRouter's account with a provider are not run and show as {param:content.ranking_statuses.account_limit.label}.
+      - The N sandboxes in a burst contend with one another by design and are not comparable to sequential starts; burst sizes above the concurrency limit of BoxRouter's account with a provider show as {param:content.ranking_statuses.account_limit.label}.
       - '{param:reader.common.blocks.create.limit_layer}'
       - One burst yields one burst-time data point, not one TTI sample per sandbox, because its sandboxes share account rate limits, scheduler queues and host placement at the same instant.
       statistics_rules: |-
@@ -1174,7 +1176,7 @@ methods:
       procedure: '{param:reader.common.blocks.disk.shared_procedure}'
       limitations:
       - '[[tests: all]]Bypasses the guest OS page cache via `O_DIRECT` to measure the storage path (so it does not reflect small cached file access); {param:reader.common.blocks.disk.rejects_direct_io}, such as Blaxel''s default RAM filesystem.'
-      - '[[tests: all]]Blaxel does not provision a disk for their sandboxes. They recommend using volumes, which are not measured by this test.'
+      - '[[tests: all]]Blaxel does not provision a disk for their sandboxes.'
       - '[[tests: sequential-write, random-write]]The write rows rewrite an existing {size:measured.parameters.workload.file_bytes} file with `O_DIRECT` and `fsync=0`.'
       - '[[tests: random-read, random-write]]The random rows use a queue depth of 64 asynchronous requests (libaio) to measure storage IOPS ceilings rather than single-threaded synchronous time.'
       - '[[tests: all]]{param:reader.common.blocks.disk.limit_checks}'
@@ -1259,7 +1261,7 @@ methods:
       opening: |-
         Whenever a developer or coding agent initializes a fresh sandbox without a pre-baked project image, the workflow waits on the sandbox's outbound network connection and disk to clone the repository and install dependencies from public package registries.
 
-        The Network tab ({name:test.package-registries}) measures the guest-clock runtime of {count:measured.procedure.variants} everyday cold-cache installation commands, `git clone` from GitHub, `npm ci` from the npm registry, and `pip install -r` from PyPI.
+        The {name:tab.network} tab measures the guest-clock runtime of {count:measured.procedure.variants} everyday cold-cache installation commands, `git clone` from GitHub, `npm ci` from the npm registry, and `pip install -r` from PyPI.
 
         Network has one benchmark. It does not test bandwidth or response time on their own: each time combines download speed, the registry's own speed, and the sandbox's CPU and disk while it unpacks.
       introduction: 'Times the in-sandbox command runtime to clone a pinned GitHub repository or install pinned npm or PyPI dependencies from a cold cache, by the sandbox''s own clock.'

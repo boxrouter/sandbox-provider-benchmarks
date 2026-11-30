@@ -48,3 +48,15 @@ def test_the_scan_covers_contract_text_reader_copy_and_current_definitions(
         "time-index.text.notes.summary",
     ):
         assert re.search(rf"{re.escape(path)}: ", found), path
+
+
+def test_only_andres_nearest_size_sentence_keeps_the_retired_word(bundle: dict[str, Any]) -> None:
+    """Andre, 2026-11-25: only the Nearest Size line says "the typical ... machine sizes"."""
+    conventions = load_conventions(ROOT)
+    template = bundle["content_criteria"]["ranking_status_footer"]["nearest_size_footer_template"]
+    assert conventions["naming"]["retired_word_exceptions"] == [template]
+    broken = deepcopy(bundle)
+    broken["content_criteria"]["ranking_status_footer"]["nearest_size_footer_template"] = (
+        template.replace("machine", "typical machine")
+    )
+    assert any("nearest_size_footer_template" in error for error in _errors(broken))

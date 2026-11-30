@@ -20,10 +20,10 @@ def test_the_cost_composite_and_time_vs_cost_state_one_omission_rule(
     """one fact, three conditions, one owner, one sentence for both indexes."""
     methods = bundle["reader"]["methods"]
     sentence = (
-        "A provider is omitted from {name} and listed under Not Displayed if any of its counted "
-        "trials in the scope lacks a provider-sourced cost, if any unit's cost on the selected "
-        "statistic is zero (so the geometric mean is undefined), or if the provider completed no "
-        "units in the scope."
+        "A provider is omitted from {name} and listed under Not Displayed if it has no "
+        "provider-sourced cost on any unit of a workload in the scope, if any unit's cost on the "
+        "selected statistic is zero (so the geometric mean is undefined), or if the provider "
+        "completed no units in the scope."
     )
 
     joined = sentence.format(name="Composite Workload Cost and Composite Workload Time vs Cost")
@@ -32,5 +32,5 @@ def test_the_cost_composite_and_time_vs_cost_state_one_omission_rule(
         assert "failure_policy" not in methods[identifier]["text"]["notes"], identifier
     source = Path("reader/methods.yaml").read_text(encoding="utf-8")
     assert (
-        source.count("in the scope lacks a provider-sourced cost") == 1
+        source.count("on any unit of a workload in the scope, if any unit") == 1
     )  # the conditions have one owner

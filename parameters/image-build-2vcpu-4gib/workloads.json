@@ -1,18 +1,18 @@
 [
   {
     "data": {
-      "base_image": "ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b",
+      "base_image": "ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a",
       "facts": {
-        "compressed_bytes": 150828991,
-        "files": 13950,
-        "layers": 10,
-        "uncompressed_bytes": 440187392
+        "compressed_bytes": 300138241,
+        "files": 18791,
+        "layers": 12,
+        "uncompressed_bytes": 842648064
       },
       "image": "BoxRouter standard image"
     },
     "id": "standard",
     "label": "Standard",
-    "version": "sha256:fc9bd2ca7f26331a"
+    "version": "sha256:15d6907bf90ef6f9"
   },
   {
     "data": {

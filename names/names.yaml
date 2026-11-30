@@ -185,7 +185,7 @@ names:
   - {row: 2, kind: "section", id: "workloads", name: "Workloads", intro: "Replayed workloads compare coding agent, CI, and RL work."}
   - {row: 3, kind: "subsection", id: "coding-workloads", name: "Coding Workloads", parent: "workloads", intro: "Coding agents' shell commands and file edits replay in each task's own image. No model is called in the replay."}
   - {row: 4, kind: "subsection", id: "ci-workloads", name: "CI Workloads", parent: "workloads", intro: "Public repository jobs compare install, lint, test, and build steps."}
-  - {row: 5, kind: "subsection", id: "rl-workloads", name: "RL Workloads", parent: "workloads", intro: "Recorded reinforcement-learning rollouts compare environment setup, tool calls, and reward checks."}
+  - {row: 5, kind: "subsection", id: "rl-workloads", name: "RL Workloads", parent: "workloads", intro: "Recorded reinforcement-learning rollouts compare how fast sandboxes run an agent's tool calls."}
   - {row: 6, kind: "section", id: "sandbox-operations", name: "Sandbox Operations", shows_cost: false, intro: "Basic sandbox calls are measured under a variety of configurations."}
   - {row: 7, kind: "section", id: "machine-performance", name: "Machine Performance", shows_cost: false, intro: "Machine specifications are benchmarked by standard tests."}
   - {row: 8, kind: "section", id: "reliability", name: "Reliability", status: coming_soon, document: "reliability.provider_failures", intro: "Failure rates only count the provider-caused errors."}
@@ -295,7 +295,7 @@ names:
   - {row: 60, kind: "test", id: "fork", name: "Fork", parent: "snapshots", document: "fork", selector: {label: "Fork #", mode: narrows}, presentation: {stage_labels: "names"}}
   - {row: 61, kind: "stage", id: "snapshot", name: "Snapshot", parent: "snapshots"}
   - {row: 61, kind: "stage", id: "create-from-snapshot", name: "Create from Snapshot", parent: "snapshots"}
-  - {row: 61, kind: "stage", id: "load-runtimes", name: "Load Runtimes", parent: "snapshots"}
+  - {row: 61, kind: "stage", id: "load-runtimes", name: "Load Runtimes"}
   - {row: 62, kind: "tab", id: "image-build", name: "Image Build", parent: "sandbox-operations", presentation: {panel: "image-build"}}
   - {row: 63, kind: "test", id: "image-build-2vcpu-4gib", name: "Image Build (2 vCPU / 4 GiB)", status: "off", parent: "image-build", document: "image-build-2vcpu-4gib", selector: {label: "Image", mode: chooses}}
   - {row: 65, kind: "variant", id: "standard", name: "Standard", parent: "image-build-2vcpu-4gib", workload: "standard"}

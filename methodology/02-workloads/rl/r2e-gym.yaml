@@ -3,8 +3,8 @@ effective: '2026-11-08'
 name: '{name:test.r2e-gym}'
 category: workload
 notes:
-  what_this_measures: The result covers environment reset, snapshot creation, restore, tool calls and
-    reward checks; no model runs.
+  what_this_measures: The result covers the tool calls of a task's four replayed rollouts, added up in each trial,
+    each timed by the sandbox's own clock; no model runs.
   how_to_read: The {param:r2e-gym.statistics.primary} summarizes successful trials in the axis unit;
     {direction:tool_time}.
   summary: Rollouts of one coding task share a prepared snapshot. No model is called.
@@ -18,10 +18,10 @@ metrics:
 - name: tool_time
   unit: ms
   direction: lower_is_better
-  description: Sum of one rollout's replayed tool calls' runtimes, each by the sandbox's own clock.
+  description: Sum of the replayed tool calls' runtimes over a task's four rollouts in one trial, each by the sandbox's own clock.
   quantity: Tool-call runtime
-  per: rollout
-  formula: sum(runtime(cmd))
+  per: task
+  formula: trial_sum(runtime(cmd))
 - name: reward_time
   unit: ms
   direction: lower_is_better
@@ -34,7 +34,7 @@ environment:
     vcpu: 2
     memory_gib: 4
   image:
-    reference: ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+    reference: ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
     modification: None. Before the first timed step, an untimed setup unpacks each task's prebuilt environment
       archive in sandbox 1, with nothing added to the image. Sandboxes 2 to 5 start from a snapshot of sandbox 1
       taken after the environment reset.
@@ -150,7 +150,7 @@ procedure:
   - id: create
     name: '{name:stage.create}'
     label: '{name:stage.create}'
-    show: stack
+    show: hidden
     action: Start sandbox 1 from the provider's prepared copy of the standard image with the snapshots capability requested.
     timer:
       from: the create request
@@ -168,7 +168,7 @@ procedure:
   - id: reset
     name: Reset
     label: Reset
-    show: stack
+    show: hidden
     action: After an untimed upload of {name:test.r2e-gym}'s four tools, run {name:test.r2e-gym}'s environment
       reset commands in order as `timeout 120 <command>` under `sh -c` in /testbed, each in its own script
       started in the background; any exit code is accepted.
@@ -184,7 +184,7 @@ procedure:
   - id: snapshot
     name: '{name:stage.snapshot}'
     label: '{name:stage.snapshot}'
-    show: stack
+    show: hidden
     action: Create a snapshot of sandbox 1, sent after the reset script ended with nothing sent in between.
     timer:
       from: the snapshot request
@@ -197,7 +197,7 @@ procedure:
   - id: restore
     name: '{name:stage.create-from-snapshot}'
     label: Create from snapshot
-    show: stack
+    show: hidden
     action: For each of sandboxes 2 to 5, create a sandbox from the snapshot once the previous sandbox
       is confirmed gone.
     timer:
@@ -234,7 +234,7 @@ procedure:
   - id: reward
     name: '{name:stage.reward}'
     label: '{name:stage.reward}'
-    show: stack
+    show: hidden
     action: After an untimed command reads the rollout's patch, run {name:test.r2e-gym}'s reward command
       (`timeout 300 bash /root/run_tests.sh`).
     timer:
@@ -252,7 +252,7 @@ procedure:
   - id: destroy
     name: '{name:stage.destroy}'
     label: '{name:stage.destroy}'
-    show: stack
+    show: hidden
     action: After each sandbox's last command, destroy it. After
       the last sandbox, delete the snapshot and check it is gone, untimed.
     timer:
@@ -262,8 +262,8 @@ procedure:
     record_steps:
     - destroy
 timing_boundaries:
-  start: The first tool call of a rollout starts in its sandbox.
-  stop: The last tool call of the rollout exits.
+  start: The first tool call of each rollout starts in its sandbox.
+  stop: The last tool call of each rollout exits.
 statistics:
   primary: median
   secondary:
@@ -333,7 +333,7 @@ source:
   version: dataset revision e5b8a7278660c7fec9dc11e1c29b4dc43b55fd1e; {name:test.r2e-gym} commit 9a3c2495ab69a3ca1e85f395c308bc6f72d4161f
   ids:
   - rollout set sha256:c2197767f1543b7fdac97ab896c03e3d1d2f733402b0a3b214cf9117455a2635
-  - 10 tasks (nine numpy and one coveragepy, from which the run's configuration selects which tasks to run, 5 by default) with four rollouts each, ids <task>-run1 to <task>-run4
+  - 5 tasks (four numpy and one coveragepy) with four rollouts each, ids <task>-run1 to <task>-run4
   - 'tool sha256: file_editor d8f75b486a6a1e0d34b2c518465129e2bd214477cce67a3de895c3c2b526a596, search
     45dd41c6df73019f37f889c107a41dd85bd80da0107292d638596cc8cb6ddc9c, execute_bash 01c4bca1dff8eb7814a20dd447211df443fe6acb68ee2fbebe392f0854d9ce32,
     finish fbf1d05339d74a9d89ae43fbd7c84aa67d9015f2e85a00bc051874f72e56ebff'

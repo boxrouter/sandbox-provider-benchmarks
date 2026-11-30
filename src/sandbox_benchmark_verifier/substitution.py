@@ -20,7 +20,9 @@ INCOMPLETE_RULE = "shared-status-lines"
 _NAMES_SOURCE = re.compile(r"(?i)\b(?:slowest|highest)\b")
 _MULTIPLIER = re.compile(r"(?i)penalty|\d+(?:\.\d+)?x|×")
 _MENTIONS_SOURCE = re.compile(r"(?i)\b(?:slowest|highest|worst)\b|penalty|\d+(?:\.\d+)?x|×")
-_SUBSTITUTION_FACTS = re.compile(r"fact_(?:no_result_(?:time|cost)|fill_.*|incomplete_.*)\Z")
+_SUBSTITUTION_FACTS = re.compile(
+    r"fact_(?:no_result_(?:time|cost|unsourced_cost)|fill_.*|incomplete_.*)\Z"
+)
 _ABSENCE_FACTS = ("fact_no_result_not_measured",)
 _ABSENCE_TEMPLATES = (
     "names_reason_template",
@@ -114,19 +116,26 @@ def _incomplete_line_errors(footer: Mapping[str, Any]) -> list[str]:
 
 
 def _nearest_size_line_errors(footer: Mapping[str, Any]) -> list[str]:
-    """The Nearest Size line: its own marker, its fields, and the reason that names both sizes."""
+    """The Nearest Size line: its own marker, its fields and words that agree with counts."""
     errors = []
     if _fields(str(footer.get("nearest_size_footer_template", ""))) != {
         "marker",
-        "label",
         "providers",
+        "verb",
+        "sizes",
+        "size_word",
     }:
         errors.append(
-            f"{INCOMPLETE_RULE}: the Nearest Size line needs its marker, label and providers"
+            f"{INCOMPLETE_RULE}: the Nearest Size line needs its marker, providers, verb,"
+            " sizes and size word"
         )
-    if _fields(str(footer.get("nearest_size_reason_template", ""))) != {"ran", "asked"}:
+    forms = footer.get("nearest_size_forms", {})
+    if set(forms) != {"verb_one", "verb_many", "size_word_one", "size_word_many"} or not all(
+        str(word).strip() for word in forms.values()
+    ):
         errors.append(
-            f"{INCOMPLETE_RULE}: the Nearest Size reason names the size it ran on and the one asked"
+            f"{INCOMPLETE_RULE}: the Nearest Size line has a verb and a size word"
+            " for one and for many"
         )
     if len(str(footer.get("nearest_size_marker", ""))) != 1:
         errors.append(f"{INCOMPLETE_RULE}: the Nearest Size marker is one glyph")

@@ -43,7 +43,8 @@
   },
   "id": "batched-eval-parity-claude-opus-5-5-max",
   "label": "Claude Opus 5.5 max: batched-eval-parity",
-  "replayable": true,
+  "reason": "its replay diverges on an exact float comparison",
+  "replayable": false,
   "repo": "https://github.com/harbor-framework/terminal-bench",
   "setup": [
    "cp -a tasks/batched-eval-parity/environment /opt/task-environment && find . -mindepth 1 -maxdepth 1 -exec rm -rf {} + && cp -a /opt/task-environment/. . && rm -f Dockerfile",
@@ -51,7 +52,7 @@
    "mkdir -p /logs/agent/sessions/debug /logs/agent/sessions/projects/-app/memory /logs/agent/sessions/shell-snapshots /logs/agent/sessions/statsig /logs/agent/sessions/todos /logs/agent/sessions/skills"
   ],
   "short": "batched-eval-parity",
-  "version": "sha256:68afa24c6803174c",
+  "version": "sha256:f6df006f6900d3b5",
   "workdir": "/app"
  },
  {

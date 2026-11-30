@@ -43,19 +43,17 @@ def test_a_stage_name_placeholder_is_marked_once_only_when_asked() -> None:
 def test_the_burst_tti_step_note_reads_as_andre_asked(bundle: dict[str, Any]) -> None:
     items = bundle["reader"]["methods"]["burst-tti"]["text"]["notes"]["step_items"]
     note = next(
-        item["note"] for item in items if item.get("note", "").startswith("*First command*")
+        item["note"] for item in items if item.get("note", "").startswith("*Load Runtimes*")
     )
     assert note.startswith(
-        "*First command* is measured as the time from the last `create` call returned to the "
-        "last sandbox's first successful `true`. *Create* and *First command* add up to the "
+        "*Load Runtimes* is measured as the time from the last `create` call returned to the "
+        "last sandbox's first successful `true`. *Create* and *Load Runtimes* add up to the "
         "burst time. As each individual `create` call returns, "
     )
 
 
 def test_labels_are_drawn_in_notes_only_and_each_is_a_stage_name(bundle: dict[str, Any]) -> None:
-    stages = {row["name"] for row in bundle["names"] if row.get("kind") == "stage"} | {
-        "First command"
-    }
+    stages = {row["name"] for row in bundle["names"] if row.get("kind") == "stage"}
     seen: set[str] = set()
     for method, entry in bundle["reader"]["methods"].items():
         text = entry["text"]
@@ -69,4 +67,4 @@ def test_labels_are_drawn_in_notes_only_and_each_is_a_stage_name(bundle: dict[st
             found = {span[1:-1] for span in LABEL.findall(re.sub(r"`[^`]*`", " ", value))}
             assert found <= stages, f"{key}: {found - stages}"
             seen |= found
-    assert {"Create", "First command", "Install", "Read"} <= seen
+    assert {"Create", "Load Runtimes", "Install", "Read"} <= seen

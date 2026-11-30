@@ -37,7 +37,7 @@ environment:
     vcpu: 2
     memory_gib: 4
   image:
-    reference: ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+    reference: ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
     modification: None. Every sandbox starts from the provider's prepared copy of the standard image with nothing
       added, while the provider's base-image caches and warm pools stay enabled.
   network: unknown
@@ -111,8 +111,8 @@ procedure:
     record_steps:
     - create
   - id: ready
-    name: First command
-    label: First command
+    name: '{name:stage.load-runtimes}'
+    label: '{name:stage.load-runtimes}'
     show: stack
     action: Send true as soon as that sandbox's create returns, and again after each not-ready answer
       (HTTP 502, 503 or 504, or a refused or reset connection), with waits that grow from 20 ms to 200 ms and
@@ -146,7 +146,7 @@ procedure:
     record_steps:
     - create
   - id: first-command
-    name: First command
+    name: '{name:stage.load-runtimes}'
     record_steps:
     - ready
 timing_boundaries:
@@ -191,13 +191,13 @@ failure_policy:
   - A failure of the benchmark's own script.
   exclusions:
   - An error shown not to be the provider's.
-  - A burst size above what BoxRouter's account with the provider runs at once is not run and is shown
-    as that account's limit.
+  - A burst size above what BoxRouter's account with the provider runs at once is shown as that account's
+    limit.
   exclusion_limits:
     launch_spread_ms: 1000
 parameters:
   path: parameters/burst-tti/
-  sha256: 877884a1cb072043e6533c0251ea50e82ed979fe415081378d8a7316aa236d36
+  sha256: 8668fb2b3408fa926679a87c998b3e2dbc868aa51a100654ec797a5e3c5dbe8d
 interpretation:
   what_to_do: Compare how much start-up throughput each provider gives a burst of 5, 10, 20 or 50 sandboxes,
     and how many of them answered.
@@ -206,7 +206,6 @@ interpretation:
   limits:
   - Sandboxes in one burst are not independent samples.
   - Burst times are not comparable with sequential starts.
-  - A size above the account plan's concurrent limit is not run.
   caveats:
   - The burst time is defined only when all N sandboxes answered; otherwise the result is the number that
     answered, k of N.
@@ -230,9 +229,9 @@ validity_checks:
     on the benchmark's plan.
 source:
   name: BoxRouter standard image
-  version: sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+  version: sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
   ids:
-  - ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+  - ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
   licence: unknown
 execution:
   mode: script
@@ -269,7 +268,7 @@ environment:
     vcpu: 2
     memory_gib: 4
   image:
-    reference: ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+    reference: ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
     modification: None. Every sandbox starts from the provider's prepared copy of the standard image with nothing
       added, while the provider's base-image caches and warm pools stay enabled.
   network: unknown
@@ -333,8 +332,8 @@ procedure:
     record_steps:
     - create
   - id: first_command
-    name: First command
-    label: First command
+    name: '{name:stage.load-runtimes}'
+    label: '{name:stage.load-runtimes}'
     show: stack
     action: Send the variant's command as soon as create returns, with no other request or command in
       between.
@@ -363,7 +362,7 @@ procedure:
     record_steps:
     - create
   - id: first-command
-    name: First command
+    name: '{name:stage.load-runtimes}'
     record_steps:
     - first-true
 timing_boundaries:
@@ -408,14 +407,13 @@ failure_policy:
   - The ready check does not run before the first command, since that command is what is measured.
 parameters:
   path: parameters/sequential-tti/
-  sha256: 240fe318604b76eeec1d775c1b75b9491dbe6369e76bb1627d65a13bd20bfe4d
+  sha256: f42d24c2c903def6b3b99514d2dbc8bf75f5149013977cbb4e02b7cd57f31070
 interpretation:
   what_to_do: Compare how quickly providers start a sandbox for work, for the first command you care about.
   informs: 'How quickly a provider can start a sandbox for work: the wait between asking for a sandbox and its
     first command returning.'
   limits:
-  - Every trial starts from the provider's prepared copy of the standard image; cold image preparation is not
-    part of this test, and the image-build benchmark that will measure it is not tested yet.
+  - Every trial starts from the provider's prepared copy of the standard image.
   caveats:
   - Each trial measures one sandbox; provider base-image caches and warm pools remain enabled, so a result does
     not mean a cold host or base layer.
@@ -435,9 +433,9 @@ validity_checks:
   check: No ready check runs before the first command; the command itself is what is measured.
 source:
   name: BoxRouter standard image
-  version: sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+  version: sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
   ids:
-  - ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+  - ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
   licence: unknown
 execution:
   mode: script

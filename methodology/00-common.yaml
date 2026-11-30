@@ -11,8 +11,8 @@ environment:
     flagged with the size it ran on. Machine-performance and workload benchmarks run on the stated size; where the
     provider has no such size they run on its nearest larger size, and the result is flagged with both sizes.
   image:
-    reference: ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
-  region_policy: The provider's US region, never a narrower one, with one named exception. Boat, which is not tested yet, has no
+    reference: ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
+  region_policy: The provider's US region, never a narrower one, with one named exception. Boat has no
     US region and no region choice, so it runs in the EU. Ordinary self-serve product, nothing tuned per
     provider. Results are never aggregated across job-host regions; each job-host region is
     its own series.
@@ -79,7 +79,6 @@ failure_policy:
   exclusions:
   - Only successful trials enter the published figures. Every attempt, including failed ones, remains in the
     run's records with its owner and its cost.
-  - Reliability is a separate future benchmark.
   blockers: One gate governs whether a result is complete. A cell (a provider, a benchmark, and for replay
     suites a task) is complete when it reaches the configured number of successful trials. A cell that falls
     short of that count, because it hit the attempt limit or a trial's outcome could not be established, is

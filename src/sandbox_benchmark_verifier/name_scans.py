@@ -8,7 +8,7 @@ from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any
 
-from sandbox_benchmark_verifier.conventions import load_conventions
+from sandbox_benchmark_verifier.conventions import exempt_texts, load_conventions
 from sandbox_benchmark_verifier.yaml_load import read_mapping
 
 _RETIRED_WORD_SKIPPED_KEYS = frozenset(
@@ -33,9 +33,11 @@ def retired_word_errors(root: Path, documents: list[dict[str, Any]]) -> list[str
     a current document holds a retired word (conventions ``naming.retired_words``)."""
     if not (root / "conventions" / "text-conventions.yaml").is_file():
         return []
-    words = load_conventions(root)["naming"].get("retired_words", [])
+    conventions = load_conventions(root)
+    words = conventions["naming"].get("retired_words", [])
     if not words:
         return []
+    exceptions = exempt_texts(conventions)
     pattern = re.compile(rf"\b(?:{'|'.join(map(re.escape, words))})\b", re.IGNORECASE)
     sources: dict[str, Any] = {}
     for path, skipped in (
@@ -66,7 +68,8 @@ def retired_word_errors(root: Path, documents: list[dict[str, Any]]) -> list[str
         f"{source}{where}: {match.group(0)!r} is a retired word"
         for source, value in sources.items()
         for where, text in _reader_strings(value, "")
-        if (match := pattern.search(re.sub(r"\{[^{}]*\}", " ", text)))  # a reference is not prose
+        if text not in exceptions
+        and (match := pattern.search(re.sub(r"\{[^{}]*\}", " ", text)))  # a reference is not prose
     ]
 
 

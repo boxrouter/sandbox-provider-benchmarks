@@ -38,6 +38,11 @@ def load_conventions(root: Path | None = None) -> dict[str, Any]:
     return result
 
 
+def exempt_texts(conventions: Mapping[str, Any]) -> frozenset[str]:
+    """The exact texts that keep a retired word (``naming.retired_word_exceptions``)."""
+    return frozenset(conventions.get("naming", {}).get("retired_word_exceptions", []))
+
+
 def conventions_view(root: Path | None = None) -> dict[str, Any]:
     """The convention data for reading only; callers must not change what it holds.
 

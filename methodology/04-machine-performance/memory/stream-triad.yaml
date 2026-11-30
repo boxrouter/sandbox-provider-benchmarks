@@ -27,7 +27,7 @@ environment:
     vcpu: 2
     memory_gib: 4
   image:
-    reference: ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+    reference: ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
   network: unknown
   lifetime_seconds: 1200
 default_view:
@@ -155,8 +155,7 @@ validity_checks:
   check: STREAM's output must say the solution validates; output that does not is counted as BoxRouter's and left out of the results.
 - id: stream-array-small
   threat: Arrays small enough to sit in the caches would measure cache speed, not memory.
-  check: The L3 cache size the sandbox reports is recorded in the raw data; a trial in which one array is under
-    four times that size adds no note to the result yet.
+  check: The L3 cache size the sandbox reports is recorded in the raw data.
 - id: threads-differ
   threat: A sandbox shows another CPU count than requested, for example the host's CPUs.
   check: The CPU count the sandbox shows is compared with the requested vCPU count; a difference does not

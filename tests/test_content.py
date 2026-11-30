@@ -207,7 +207,8 @@ def test_every_footnote_marker_is_one_small_letter_with_one_meaning() -> None:
     ] == ["a", "b", "c"]
 
 
-def test_the_nearest_size_footer_starts_with_its_own_marker_and_names_both_sizes() -> None:
+def test_the_nearest_size_line_names_providers_and_the_sizes_they_do_not_match() -> None:
+    """Andre, 2026-11-25: one sentence on every chart; the sizes are in the drill-down."""
     criteria = content_criteria()
     policy = criteria["ranking_status_footer"]
     assert criteria["ranking_statuses"]["nearest_size"].get("footer_group") is None
@@ -216,11 +217,22 @@ def test_the_nearest_size_footer_starts_with_its_own_marker_and_names_both_sizes
     footer = status_footer()
     scope["slots"].extend([{"slot": "chart.bar-row", "text": "Boxd 52 s"}, footer])
     footer["status"] = "nearest_size"
-    footer["providers"] = [{"provider": "Boxd", "reason": "4 vCPU / 16 GiB for 4 vCPU / 8 GiB"}]
-    footer["text"] = "e Nearest Size: Boxd (4 vCPU / 16 GiB for 4 vCPU / 8 GiB)"
+    footer["providers"] = [{"provider": "Beam"}, {"provider": "boxd"}, {"provider": "Sail"}]
+    footer["sizes"] = ["2 vCPU / 4 GiB", "4 vCPU / 8 GiB"]
+    footer["text"] = (
+        "e Beam, boxd, and Sail don't match the typical 2 vCPU / 4 GiB"
+        " and 4 vCPU / 8 GiB machine sizes."
+    )
     assert rendered_content_errors(criteria, scope) == []
-    footer["text"] = "Nearest Size: Boxd (4 vCPU / 16 GiB for 4 vCPU / 8 GiB)"
+    footer["providers"] = [{"provider": "boxd"}]
+    footer["sizes"] = ["2 vCPU / 4 GiB"]
+    footer["text"] = "e boxd doesn't match the typical 2 vCPU / 4 GiB machine size."
+    assert rendered_content_errors(criteria, scope) == []
+    footer["text"] = "e boxd don't match the typical 2 vCPU / 4 GiB machine sizes."
     assert any("differs from the owned" in e for e in rendered_content_errors(criteria, scope))
+    footer["providers"] = [{"provider": "boxd", "reason": "4 vCPU / 16 GiB for 4 vCPU / 8 GiB"}]
+    footer["text"] = "e boxd doesn't match the typical 2 vCPU / 4 GiB machine size."
+    assert any("names its providers only" in e for e in rendered_content_errors(criteria, scope))
 
 
 def test_the_footer_ends_with_the_owner_hint_exactly_when_its_names_open_a_drill_down() -> None:

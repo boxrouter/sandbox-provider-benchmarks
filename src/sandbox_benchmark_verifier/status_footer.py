@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from sandbox_benchmark_verifier.name_refs import reader_strings
+from sandbox_benchmark_verifier.substitution import list_text
 from sandbox_benchmark_verifier.yaml_load import load_yaml, load_yaml_all
 
 OWNER = Path("contracts/text/1.0.0.json")
@@ -97,18 +98,24 @@ def _clauses(
     return clauses, [f"chart.status-footer: {error}" for error in errors]
 
 
-# A status whose line starts with a marker of its own: the policy keys of its marker and template.
-_MARKED_LINES = {"nearest_size": ("nearest_size_marker", "nearest_size_footer_template")}
-
-
 def _line_template(policy: Mapping[str, Any], status: str) -> tuple[str, str]:
     """The footer template of a status's line and the marker that starts it, if any."""
-    if status in _MARKED_LINES:
-        marker_key, template_key = _MARKED_LINES[status]
-        return str(policy[template_key]), str(policy[marker_key])
     incomplete = status in policy.get("incomplete_statuses", [])
     template = policy["incomplete_footer_template" if incomplete else "template"]
     return str(template), str(policy.get("incomplete_marker", ""))
+
+
+def nearest_size_line(policy: Mapping[str, Any], providers: list[str], sizes: list[str]) -> str:
+    """The Nearest Size line: its providers and the asked sizes they do not match."""
+    forms = policy["nearest_size_forms"]
+    one_provider, one_size = len(providers) == 1, len(sizes) == 1
+    return str(policy["nearest_size_footer_template"]).format(
+        marker=policy["nearest_size_marker"],
+        providers=list_text(providers, policy["list_style"]),
+        verb=forms["verb_one" if one_provider else "verb_many"],
+        sizes=list_text(sizes, policy["list_style"]),
+        size_word=forms["size_word_one" if one_size else "size_word_many"],
+    )
 
 
 def ranking_footer_errors(criteria: Mapping[str, Any], slots: list[dict[str, Any]]) -> list[str]:
@@ -135,6 +142,13 @@ def ranking_footer_errors(criteria: Mapping[str, Any], slots: list[dict[str, Any
             errors.append(f"chart.status-footer: the {label} line names its providers only")
         clauses, clause_errors = _clauses(criteria, str(status), providers)
         errors.extend(clause_errors)
+        if status == "nearest_size":
+            expected = nearest_size_line(
+                policy, [row["provider"] for row in providers], list(slot.get("sizes", []))
+            )
+            if slot.get("text") != expected:
+                errors.append("chart.status-footer: differs from the owned status footer template")
+            continue
         # The owner's closing sentence is on the line exactly when its names open a drill-down.
         template, marker = _line_template(policy, str(status))
         expected = template.format(

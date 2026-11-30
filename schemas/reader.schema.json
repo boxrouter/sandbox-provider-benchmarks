@@ -67,6 +67,7 @@
               "introduction": {"type": "string", "minLength": 1},
               "page_headline": {"type": "string", "minLength": 1, "description": "A page host's At a Glance Short Name on the page that holds other tests; its headline stays its chart panel's (rule page-host-wording)."},
               "page_introduction": {"type": "string", "minLength": 1, "description": "A page host's subtitle on the page that holds other tests; its introduction stays its chart panel's (rule page-host-wording)."},
+              "composite_note": {"type": "string", "minLength": 1, "description": "A note on the composite times and costs in general, drawn in the Overview page's Metrics section above the first composite's heading."},
               "setup": {"type": "string", "minLength": 1},
               "trial_steps": {"type": "string", "minLength": 1},
               "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},

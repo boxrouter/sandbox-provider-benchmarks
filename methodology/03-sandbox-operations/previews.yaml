@@ -54,7 +54,7 @@ environment:
     vcpu: 2
     memory_gib: 4
   image:
-    reference: ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+    reference: ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
   network: The sandbox downloads the app from github.com; the runner must reach the public preview endpoint.
   lifetime_seconds: 900
   capability_settings:

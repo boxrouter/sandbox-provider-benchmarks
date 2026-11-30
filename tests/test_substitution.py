@@ -35,6 +35,10 @@ def test_every_substitution_fact_is_statistic_aware_and_names_the_value_it_took(
         "No successful trial. Substituted with the highest {statistic} cost "
         "from the providers that completed this {unit}."
     )
+    assert facts["fact_no_result_unsourced_cost"] == (
+        "No provider-sourced cost. Substituted with the highest {statistic} cost "
+        "from the providers that have one on this {unit}."
+    )
     assert facts["fact_fill_time_rule"] == (
         "For this metric, missing workloads are substituted with the highest provider time "
         "on this workload."
@@ -126,9 +130,14 @@ def test_the_incomplete_line_has_a_marker_the_owner_sentence_and_no_penalty(
     footer["open_hint"] = ". Click provider to see details. 1.2x"
     assert any("open_hint" in error for error in substitution_errors(criteria))
     footer["open_hint"] = ". Click provider to see details."
-    footer["nearest_size_reason_template"] = "{ran}"
-    assert any("Nearest Size reason" in error for error in substitution_errors(criteria))
-    footer["nearest_size_reason_template"] = "{ran} for {asked}"
+    forms = footer["nearest_size_forms"]
+    del forms["size_word_many"]
+    assert any("Nearest Size line has a verb" in error for error in substitution_errors(criteria))
+    forms["size_word_many"] = "sizes"
+    template = footer["nearest_size_footer_template"]
+    footer["nearest_size_footer_template"] = "{marker} {providers} {verb} the typical sizes."
+    assert any("Nearest Size line needs" in error for error in substitution_errors(criteria))
+    footer["nearest_size_footer_template"] = template
     footer["nearest_size_marker"] = "‖‖"
     assert any("Nearest Size marker" in error for error in substitution_errors(criteria))
 

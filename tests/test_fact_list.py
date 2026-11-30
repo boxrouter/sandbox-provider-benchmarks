@@ -58,3 +58,13 @@ def test_a_status_reason_row_uses_the_ranking_owner_label_and_is_conditional() -
     assert drill_down_row_errors(criteria) == []
     del criteria["ranking_statuses"]["not_displayed"]["label"]
     assert drill_down_row_errors(criteria) == ["drill-down-row-kinds: reason names no fact label"]
+
+
+def test_the_nearest_size_row_is_an_event_row_whose_value_names_both_sizes() -> None:
+    """Andre, 2026-11-25: the drill-down says the size it ran on and the size asked."""
+    criteria = content_criteria()
+    assert criteria["drill_down_rows"]["fact_setup_nearest_size"] == "when_present"
+    assert criteria["fact_list"]["fact_setup_nearest_size_value"].format(
+        ran="8 vCPU / 8 GiB", asked="4 vCPU / 8 GiB"
+    ) == ("8 vCPU / 8 GiB (asked 4 vCPU / 8 GiB)")
+    assert criteria["fact_list"]["fact_setup_nearest_size"] == "Nearest Size"

@@ -38,7 +38,7 @@ environment:
     vcpu: 2
     memory_gib: 4
   image:
-    reference: ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+    reference: ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
   network: Outbound access to github.com, registry.npmjs.org, pypi.org and files.pythonhosted.org for
     workload downloads.
   lifetime_seconds: 900
@@ -194,7 +194,7 @@ interpretation:
   limits:
   - The result includes registry service and network-route time, which can change for every provider.
   - A slow shared registry or CDN edge can move every provider's time.
-  - The pinned Python requirements have wheels for the standard image's Python; compiling is not measured.
+  - The pinned Python requirements have wheels for the standard image's Python.
   caveats:
   - The record keeps the bytes the interfaces received while the command ran (including the script's status
     reads, a few kilobytes) and the hosts each workload reaches (github.com; registry.npmjs.org; pypi.org

@@ -324,7 +324,7 @@
       "label": "Nearest Size",
       "definition": "The provider has no size that matches this test, so it ran on its nearest larger size; the result is flagged with both sizes.",
       "footer": true,
-      "details": false
+      "reason": false
     },
     "not_measured": {
       "label": "Not Measured",
@@ -437,8 +437,13 @@
     "worst_trial_marker": "c",
     "network_marker": "d",
     "nearest_size_marker": "e",
-    "nearest_size_footer_template": "{marker} {label}: {providers}",
-    "nearest_size_reason_template": "{ran} for {asked}",
+    "nearest_size_footer_template": "{marker} {providers} {verb} the typical {sizes} machine {size_word}.",
+    "nearest_size_forms": {
+      "verb_one": "doesn't match",
+      "verb_many": "don't match",
+      "size_word_one": "size",
+      "size_word_many": "sizes"
+    },
     "incomplete_footer_template": "{marker} {label}: {providers}{open_hint}",
     "open_hint": ". Click provider to see details.",
     "group_clause": "own_label_lowercase",

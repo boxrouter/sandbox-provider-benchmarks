@@ -14,6 +14,7 @@ import re
 from collections.abc import Iterator, Mapping
 from typing import Any
 
+from sandbox_benchmark_verifier.conventions import exempt_texts
 from sandbox_benchmark_verifier.name_refs import reader_strings
 
 RULE_ID = "reader.vocabulary"
@@ -49,6 +50,7 @@ def retired_word_errors(
     words = retired_words(conventions)
     if not words:
         return []
+    exceptions = exempt_texts(conventions)
     pattern = re.compile(rf"(?i)\b(?:{'|'.join(re.escape(word) for word in words)})\b")
     criteria = {
         key: value
@@ -66,5 +68,5 @@ def retired_word_errors(
         f"retired word {match.group(0)!r} in {path}: {text[:100]}"
         for name, source in sources
         for path, text in reader_strings(source, name, skip=_ID_KEYS)
-        if (match := pattern.search(text))
+        if text not in exceptions and (match := pattern.search(text))
     ]

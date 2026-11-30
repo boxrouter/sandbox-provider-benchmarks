@@ -164,7 +164,7 @@
             "required": ["id", "sandbox_ids", "error"],
             "properties": {
               "id": {"type": "string", "minLength": 1, "description": "Trial id from the line. Read by: failures."},
-              "sandbox_ids": {"type": "array", "items": {"type": "string"}, "description": "Sandbox ids the trial used. Read by: failures."},
+              "sandbox_ids": {"type": "array", "items": {"type": "string"}, "description": "Provider's own sandbox ids of the trial. Read by: failures."},
               "error": {"type": ["string", "null"], "description": "Sanitized error text from the line. Read by: failures."}
             }
           }
@@ -302,10 +302,10 @@
           "description": "The suite's cost per success, where the methodology publishes cost. Read by: cost, frontier.",
           "properties": {
             "label": {"enum": ["reported", "calculated", "unknown"], "description": "The weakest label of the pooled cells. Read by: cost."},
-            "value": {"anyOf": [{"$ref": "#/$defs/Value"}, {"type": "null"}], "description": "Geometric mean over variants of each variant's cost, a variant the provider did not complete taking the highest cost any provider recorded on it (01-indexes/cost.yaml); null when label is unknown. Read by: cost, frontier."},
-            "reason": {"$ref": "#/$defs/Id", "description": "Present when label is unknown: `no-provider-cost` when no pooled cell has a provider-sourced cost, else `trial-without-provider-cost` (ids of the methodology's cost documents). Read by: cost, states."},
-            "p95": {"type": ["number", "null"], "description": "Nearest rank over the pooled per-success costs; null unless every variant is complete and the pool has at least the tail floor's successes. Read by: cost."},
-            "filled": {"$ref": "#/$defs/Pool/properties/metrics/additionalProperties/properties/filled", "description": "Variants this provider did not complete, each with the highest cost any provider recorded on it. Read by: cost."}
+            "value": {"anyOf": [{"$ref": "#/$defs/Value"}, {"type": "null"}], "description": "Geometric mean over variants of each variant's cost, a variant the provider did not complete, or has no sourced cost on, taking the highest cost any provider recorded on it (01-indexes/cost.yaml); null when label is unknown. Read by: cost, frontier."},
+            "reason": {"$ref": "#/$defs/Id", "description": "Present when label is unknown: `no-provider-cost` when no pooled cell has a provider-sourced cost on any trial, else `trial-without-provider-cost`: the provider has no unit with a sourced cost on every trial, so nothing is filled (ids of the methodology's cost documents). Read by: cost, states."},
+            "p95": {"type": ["number", "null"], "description": "Nearest rank over the pooled per-success costs; null unless every variant is complete and has a sourced cost, and the pool has at least the tail floor's successes. Read by: cost."},
+            "filled": {"$ref": "#/$defs/Pool/properties/metrics/additionalProperties/properties/filled", "description": "Variants this provider did not complete or has no sourced cost on, each with the highest cost any provider recorded on it. Read by: cost."}
           }
         }
       }

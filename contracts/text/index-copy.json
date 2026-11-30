@@ -15,9 +15,9 @@
     "cost": {
       "what_this_measures": "Measures each provider’s sandbox costs across coding and CI workloads combined into one composite cost.",
       "how_it_is_measured": "Published per-unit provider-sourced costs from {workloads:cost-index} over successful trials on the selected unit metric (median by default, mean, or p95).",
-      "how_to_read": "The method includes exact costs from successful trials only. A workload a provider has no result on is left out of its composite, and nothing is substituted; an uncompleted unit in a workload it ran takes the highest provider cost.",
+      "how_to_read": "The method includes exact costs from successful trials only. A workload a provider has no result on is left out of its composite, and nothing is substituted; a unit in a workload it ran that it did not complete, or has no exact cost on, takes the highest provider cost on that unit.",
       "what_this_measures_concise": "The composite cost per provider is the geometric mean of each workload's median costs across {workloads:cost-index}, each weighted equally.",
-      "calculation": "For each workload, compute the geometric mean of its unit costs (substituting the highest provider cost on any uncompleted unit), then take the equal-weighted geometric mean across the workloads in the selected scope."
+      "calculation": "For each workload, compute the geometric mean of its unit costs (substituting the highest provider cost on any uncompleted unit or unit without an exact cost), then take the equal-weighted geometric mean across the workloads in the selected scope."
     },
     "time_score": {
       "what_this_measures": "Averages each provider's workload time scores, from 0 to 100, where 100 is the fastest provider on every unit.",

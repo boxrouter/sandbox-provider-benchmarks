@@ -36,7 +36,7 @@ environment:
     vcpu: 2
     memory_gib: 4
   image:
-    reference: ghcr.io/boxrouter/standard-image@sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b
+    reference: ghcr.io/boxrouter/standard-image@sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a
     modification: None. Before the first timed step, an untimed setup checks out the benchmark repository at its pinned commit, copies in the task's environment files and installs the task's dependencies, with nothing added to the image.
   network: The provider's default network, which is open, as Terminal-Bench's was. Steps run as root.
   lifetime_seconds: 1800
@@ -62,8 +62,8 @@ procedure:
   stages:
   - id: read
     name: '{name:stage.read}'
-    description: Steps that match none of the other stages' patterns. A step's stage comes from the patterns
-      in the parameters' protocol.json (groups).
+    description: Steps that match none of the other stages' patterns. A step's stage comes from matching
+      its text against the patterns of each stage.
     record_steps:
     - cmd
   - id: write
@@ -143,7 +143,7 @@ cost:
   method: provider_reported_or_priced
 parameters:
   path: parameters/terminal-bench-4-0/
-  sha256: 2356a8af1d3e0e33e61cff63e16328cf025f27c7f290fce7e474006ad97d8468
+  sha256: 3d0bf2714dc6466f0ba3cc8e25e4101d6f9ecf4041f78cda8ab9b5c9f802883f
 capabilities:
   required: []
 interpretation:
@@ -156,22 +156,16 @@ interpretation:
   - Steps run back to back, so the page cache stays warm and the provider does not sleep between steps.
   - The task's own tests run separately; the replay does not check the final task result.
   caveats:
-  - Terminal-Bench covers terminal work beyond code. By its own categories the ten tasks in the parameters are four science
-    (one a Coq proof), two operations, two software, one ML evaluation and one hardware (a FreeCAD model).
+  - Terminal-Bench covers terminal work beyond code.
   - An edit runs here as a `perl` or `base64` process, where Claude Code writes from its own process.
   - Daytona's containers show the host's CPU count to `nproc` and Python; tools that size their work by
     it run as they would for a Daytona user.
-  - 'Sessions are selected from four configurations (Claude Opus 5 high, Claude Opus 5.5 max, Claude Sonnet
-    5 max and GLM 5.3 Flash; Codex rows are left out because `apply_patch` results are not recorded).
-    A task is eligible when it asks for 2 vCPU, at most 4 GiB and no GPU, runs in one container, and has
-    an eligible session from each of the four configurations: ten tasks. A session is eligible when it
-    had no error, ran nothing in the background, had no command time out, called no subagent, tried no
-    network install or download, and called none of the agent''s own programs (`rg`, `node`, `npm`, `npx`,
-    `claude`). For each task and configuration the earliest eligible session is taken: 40 sessions, with
-    1,965 commands and 290 file edits. Only the Claude Opus 5.5
-    max sessions are replayed, and the run replays five of the ten tasks. Sonnet 5 max
-    has 60% of the 40 sessions'' steps, 700 of them in one Coq session.'
-  - 'The sessions are fetched by trial id from the endpoints in the parameters'' protocol.json and are
+  - 'Each replayed session is the earliest Claude Opus 5.5 max session of its task that is eligible. A task is
+    eligible when it asks for 2 vCPU, at most 4 GiB and no GPU, and runs in one container. A session is
+    eligible when it had no error, ran nothing in the background, had no command time out, called no
+    subagent, tried no network install or download, and called none of the agent''s own programs (`rg`,
+    `node`, `npm`, `npx`, `claude`).'
+  - 'The sessions are fetched by trial id from the public trial endpoints and are
     not republished: their licence is not stated.'
 validity_checks:
 - id: trace_set_pinned
@@ -209,11 +203,11 @@ source:
   version: v4.0.0, commit 452bf305c6daa62fc59061d22133a7cbc7c1572e
   ids:
   - trace set sha256:8b44d766027082f43fbf62b72f5cb7815b568f64402071c5761de7d0b746f610
-  - '10 tasks (the run''s configuration selects which tasks to run, 5 by default): atrx-vep-crispr, batched-eval-parity, cargo-flight-dispatch, coq-block-bound, freecad-impeller,
-    glycan-ms2-elucidation, mvcc-lsm-compaction, production-planning, roy-polymorph-cn, session-window-debug'
-  - '10 sessions: Claude Code with Claude Opus 5.5 max, the earliest eligible session per task (303 steps),
-    chosen from 40 eligible sessions across four configurations; the trial ids and the repository, the commit and each task''s setup commands are listed in the parameters''
-    workloads.json'
+  - '5 tasks: cargo-flight-dispatch, glycan-ms2-elucidation, production-planning, roy-polymorph-cn,
+    session-window-debug'
+  - '5 sessions: Claude Code with Claude Opus 5.5 max, the earliest eligible session per task; the trial ids
+    and the repository, the commit and each task''s setup commands are published with this benchmark''s
+    procedure'
   licence: unknown
   venue_terms:
   - '{name:test.terminal-bench-4-0}'

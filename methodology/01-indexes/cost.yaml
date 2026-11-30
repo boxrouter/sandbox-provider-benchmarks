@@ -31,11 +31,11 @@ composition:
     The geometric mean, over the units (traces or jobs) that some provider completed in that
     workload, of each unit's cost on the unit statistic (the median unless the reader chooses the mean
     or the 95th percentile) over its successful trials, taken only where every counted trial of the
-    provider has a provider-reported or calculated cost (an exact total: no estimate and no range). A workload value is rounded to 5 significant figures once, when it is published; a composite combines the workload values before that rounding.
+    provider on the unit has a provider-reported or calculated cost (an exact total: no estimate and no range). A workload value is rounded to 5 significant figures once, when it is published; a composite combines the workload values before that rounding.
     If a unit has a failed attempt with an explicitly recorded owner other than the provider, omit
     that unit for every provider unless a later successful rerun replaces the failure. Treat an
-    unknown owner as provider-owned. For each remaining unit a provider did not complete, use the
-    highest exact cost on the same statistic any provider had on it. A workload the provider completed
+    unknown owner as provider-owned. For each remaining unit a provider did not complete, or has no exact cost
+    on, use the highest exact cost on the same statistic any provider had on it. For this metric, missing traces and jobs are substituted with the highest provider cost on this trace or job. A workload the provider completed
     no unit of is left out of its value. The page uses each workload's
     first listed variant as its overall result.
   aggregation: geometric_mean
@@ -46,12 +46,13 @@ composition:
     provider has no result on, including one marked Not offered for its required capability, is left out
     of that provider's composite and nothing is substituted for it; the other providers keep it. Keep
     each workload on its own leaderboard, with its Not offered status and reason. A workload where it has
-    results but no provider-sourced cost is not substituted.
+    results but no provider-sourced cost on any unit is not substituted.
   not_displayed:
   - id: trial-without-provider-cost
     condition: At least one counted trial of the provider in a workload has no provider-sourced cost.
     reason: The page names how many of the counted trials have no provider-sourced cost; the provider
-      has no cost, never a zero or a range.
+      has no cost, never a zero or a range. In this composite that holds only where no unit of the workload has
+      a cost on every counted trial; any other unit without one is substituted.
   - id: zero-unit-cost
     condition: A unit's cost on the chosen statistic is zero.
     reason: A unit costs nothing, so the geometric mean is undefined and the provider has no cost.
@@ -97,9 +98,9 @@ cost:
   per_success: Each workload's per-unit cost is its cost on the unit statistic over the successful trials;
     failed attempts' cost is not included.
   notes:
-  - A cost comes from the provider's own cost or usage record priced at list rates. Without one the provider
-    has no cost on this composite; it is never zero and never a range.
+  - A cost comes from the provider's own cost or usage record priced at list rates. Without one on any unit of a
+    workload the provider has no cost for that workload; a cost is never zero and never a range.
 interpretation:
   limits:
-  - Every counted trial must have an exact provider-reported or calculated cost.
+  - A unit whose counted trials lack an exact provider-reported or calculated cost is substituted with the highest provider cost on that unit; a provider with no exact cost on any unit of a workload has no cost for it.
   - The composite excludes failed attempts from the successful-unit costs.

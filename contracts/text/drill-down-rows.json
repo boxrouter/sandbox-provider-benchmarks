@@ -3,6 +3,7 @@
   "asked_vs_measured_asked": "every_result",
   "fact_setup_size": "every_result",
   "fact_setup_image": "every_result",
+  "fact_setup_nearest_size": "when_present",
   "fact_received": "when_present",
   "fact_preview_process": "when_present",
   "fact_preview_ttfb": "when_present",

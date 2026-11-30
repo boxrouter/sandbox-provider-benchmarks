@@ -31,6 +31,7 @@
       "name": "Metrics",
       "order": 0,
       "sources": [
+        "notes.composite_note",
         "metrics",
         "notes.how_to_read",
         "notes.timed_parts",
@@ -242,6 +243,7 @@
     "sections": {
       "metrics": {
         "sources": [
+          "notes.composite_note",
           "metrics",
           "composition",
           "notes.calculation",
@@ -326,7 +328,7 @@
     "expected_body": "Expected Response",
     "failure_policy": "Failure Policy",
     "file_count": "File Count",
-    "first_command": "First Command",
+    "first_command": "{name:stage.load-runtimes}",
     "first_commands": "First Commands",
     "formula": "Formula",
     "four_fio_rows": "Four Disk Workloads",
@@ -1409,7 +1411,7 @@
     "reference_path": "environment.image.reference",
     "registry_page": "https://github.com/orgs/boxrouter/packages/container/package/standard-image",
     "versions": {
-      "sha256:89d4c97048dbdfb8b6d85ad91833962ff38d1c334a5f47e6de80a9762310191b": "0.3.11"
+      "sha256:4682f33bfc6bbede55a7abaa028c72d1c6c67f0931b1a632104ad791d519f57a": "0.4.0"
     },
     "labels": {
       "digest": "Image Digest",
