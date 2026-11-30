@@ -817,10 +817,10 @@ methods:
         The {param:measured.parameters.workload.file-list.count} empty files in `/workspace/prim/list` are named f000 through f199. The {param:measured.parameters.workload.payloads.file-4kib.bytes}-byte payload is that many copies of the letter x.
       trial_steps: '[[steps: create]]Create sandbox and create {param:measured.parameters.workload.file-list.count} empty files (untimed); [[steps: list]]call `files.list` {param:measured.procedure.variants.0.parameters.repetitions} times back to back ({name:test.list}); [[steps: write]]call `files.write` {param:measured.procedure.variants.0.parameters.repetitions} times ({name:test.write-4kib}); [[steps: read]]call `files.read` {param:measured.procedure.variants.0.parameters.repetitions} times ({name:test.read-4kib}); then [[steps: destroy]]destroy sandbox (untimed).'
       limitations:
-      - '[[tests: list, list-2vcpu-8gib]]Calls to `files.list` run no command in the sandbox, so only their provider time is published.'
-      - '[[tests: write-4kib, write-4kib-2vcpu-8gib]]Each `files.write` call includes BoxRouter''s staging step (writing the bytes to a private path and copying them into place in the same call), and writes two through {param:measured.procedure.variants.0.parameters.repetitions} overwrite the existing file.'
-      - '[[tests: write-4kib, write-4kib-2vcpu-8gib]]Because of the staging step a write takes several provider requests and is slower than a read, which is the path a BoxRouter user takes.'
-      - '[[tests: read-4kib, read-4kib-2vcpu-8gib]]Because the file was just written in the same sandbox, the sandbox''s page cache may serve the reads, so they measure the file API''s per-call overhead rather than disk speed.'
+      - '[[tests: list]]Calls to `files.list` run no command in the sandbox, so only their provider time is published.'
+      - '[[tests: write-4kib]]Each `files.write` call includes BoxRouter''s staging step (writing the bytes to a private path and copying them into place in the same call), and writes two through {param:measured.procedure.variants.0.parameters.repetitions} overwrite the existing file.'
+      - '[[tests: write-4kib]]Because of the staging step a write takes several provider requests and is slower than a read, which is the path a BoxRouter user takes.'
+      - '[[tests: read-4kib]]Because the file was just written in the same sandbox, the sandbox''s page cache may serve the reads, so they measure the file API''s per-call overhead rather than disk speed.'
       - '[[tests: all]]{param:reader.common.blocks.files.limit_warm}'
       - '[[tests: all]]{param:reader.common.blocks.files.limit_provider_work}'
       statistics_rules: |-
@@ -1227,7 +1227,6 @@ methods:
         Because creating and removing hard links never transfers file data blocks, its speed is governed by the metadata system-call path inside the sandbox: the guest kernel's filesystem and its locking, any overlay filesystem, any layer that intercepts system calls, and single-core CPU speed.
 
         The Filesystem tab measures that metadata rate in `/workspace/hardlink` using `stress-ng`'s {name:test.hard-links} stressor.
-      page_introduction: "Measures the rate at which `stress-ng` creates and removes hard links in `/workspace/hardlink`."
       introduction: 'Measures the rate of hard links created per second in `/workspace/hardlink` over a 30-second `stress-ng` run, with link removal time included.'
       metric: '{name:test.hard-links} is the rate of hard links created per second in `/workspace/hardlink` over an elapsed denominator of both `link()` creation and `unlink()` removal time, reported by `stress-ng`''s `link` stressor (links-createdremoved-per-sec in `out.yaml`).'
       calculation: In each round, a single `stress-ng` worker creates up to 8,192 hard links to a seed inode in `/workspace/hardlink` and then unlinks all of them; at the end of the 30 s run, `stress-ng` divides the total count of successfully created hard links across all rounds by the total elapsed run time (creation plus removal) to report links-createdremoved-per-sec.
@@ -1235,11 +1234,11 @@ methods:
         {param:reader.common.blocks.common.sandbox}, running a static Linux x86_64 build of `stress-ng` V{param:measured.source.version} (verified by {hash:SHA-256|measured.parameters.workload.tool.sha256}).
       trial_steps: '[[steps: create]]{param:reader.common.blocks.machine-performance.trial_start} [[steps: mount-facts, install-stress-ng]]Record the backing filesystem of `/workspace/hardlink`, check that at least {size:measured.parameters.workload.free_bytes} is free, and download and check static `stress-ng` (untimed). [[steps: hard-links]]Run `./stress-ng` ({name:test.hard-links}), then [[steps: destroy]]parse `out.yaml` and destroy sandbox (untimed).'
       limitations:
-      - '[[tests: all]]Runs a single-worker system-call loop without calling `fsync`, so the rate reflects both VFS/syscall overhead and single-core CPU speed in memory rather than physical disk write time.'
-      - '[[tests: all]]The published metric is individual hard links per second (links-createdremoved-per-sec), not bogo ops/s, because one bogo op is a whole round of up to 8,192 links plus their removal.'
-      - '[[tests: all]]Each round creates and unlinks the same 8,192 filenames in `/workspace/hardlink`, so path lookups benefit from the kernel''s directory entry cache after round 1.'
-      - '[[tests: all]]The link stressor silently retries a `link()` call that fails with `EDQUOT`, `ENOMEM`, `EMLINK`, `EINTR` or `ENOSPC` without counting it, and the check for at least {size:measured.parameters.workload.free_bytes} of free space prevents `ENOSPC` in normal operation.'
-      - '[[tests: all]]When `/workspace/hardlink` is backed by tmpfs or ramfs, or the {size:measured.parameters.workload.probe_bytes} probe raises shared memory by at least 80% of {size:measured.parameters.workload.probe_bytes}, the trial records that in the raw data.'
+      - 'Runs a single-worker system-call loop without calling `fsync`, so the rate reflects both VFS/syscall overhead and single-core CPU speed in memory rather than physical disk write time.'
+      - 'The published metric is individual hard links per second (links-createdremoved-per-sec), not bogo ops/s, because one bogo op is a whole round of up to 8,192 links plus their removal.'
+      - 'Each round creates and unlinks the same 8,192 filenames in `/workspace/hardlink`, so path lookups benefit from the kernel''s directory entry cache after round 1.'
+      - 'The link stressor silently retries a `link()` call that fails with `EDQUOT`, `ENOMEM`, `EMLINK`, `EINTR` or `ENOSPC` without counting it, and the check for at least {size:measured.parameters.workload.free_bytes} of free space prevents `ENOSPC` in normal operation.'
+      - 'When `/workspace/hardlink` is backed by tmpfs or ramfs, or the {size:measured.parameters.workload.probe_bytes} probe raises shared memory by at least 80% of {size:measured.parameters.workload.probe_bytes}, the trial records that in the raw data.'
       statistics_rules: |-
         {param:reader.common.blocks.common.statistics_citation}
 
@@ -1292,33 +1291,3 @@ methods:
         {param:reader.common.blocks.common.failures_citation}
 
         A trial succeeds only when cache clearing and the install command exit 0 and the sandbox is destroyed.
-  exec-latency-2vcpu-8gib:
-    headline_steps: ["true"]
-    clock: [runner]
-    notes:
-      introduction: "Times each `true` command call at the provider's own time from dispatch until the exit code and the sandbox clock readings return."
-      metric: '{name:test.exec-latency-2vcpu-8gib} is the same measurement as {name:test.exec-latency}, taken in a {machine:measured.environment.size} sandbox.'
-  list-2vcpu-8gib:
-    headline_steps: [list]
-    clock: [runner]
-    notes:
-      introduction: "Times each directory-list request at the provider's own time from dispatch until the sorted file names of the prepared directory return."
-      metric: '{name:test.list-2vcpu-8gib} is the same measurement as {name:test.list}, taken in a {machine:measured.environment.size} sandbox.'
-  write-4kib-2vcpu-8gib:
-    headline_steps: [write]
-    clock: [runner]
-    notes:
-      introduction: "Times each file-write request at the provider's own time from dispatch until the write call returns after staging and copying the payload into place."
-      metric: '{name:test.write-4kib-2vcpu-8gib} is the same measurement as {name:test.write-4kib}, taken in a {machine:measured.environment.size} sandbox.'
-  read-4kib-2vcpu-8gib:
-    headline_steps: [read]
-    clock: [runner]
-    notes:
-      introduction: "Times each file-read request at the provider's own time from dispatch until the complete file payload returns."
-      metric: '{name:test.read-4kib-2vcpu-8gib} is the same measurement as {name:test.read-4kib}, taken in a {machine:measured.environment.size} sandbox.'
-  hard-links-2vcpu-8gib:
-    headline_steps: [hard-links]
-    clock: [sandbox]
-    notes:
-      introduction: "Measures the rate at which one `stress-ng` worker creates and removes hard links in `/workspace/hardlink` on the stressor's own clock."
-      metric: '{name:test.hard-links-2vcpu-8gib} is the same measurement as {name:test.hard-links}, taken in a {machine:measured.environment.size} sandbox.'

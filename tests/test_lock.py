@@ -39,7 +39,7 @@ def test_committed_lock_covers_every_document() -> None:
 def test_edit_removal_and_parameters_are_caught(repo: Path) -> None:
     lock.update(repo)
     assert lock.check(repo, require_complete=True) == []
-    target = repo / "methodology" / "03-sandbox-operations" / "exec.yaml"
+    target = repo / "methodology" / "03-sandbox-operations" / "reconnect.yaml"
     original = target.read_text()
     target.write_text(original + "\nextra_field: 1\n")
     assert any("changed" in error for error in lock.check(repo))
@@ -65,7 +65,7 @@ def test_update_rewrites_the_lock_to_the_current_documents(repo: Path) -> None:
     first = (repo / lock.LOCK_PATH).read_text()
     assert lock.update(repo) == []
     assert (repo / lock.LOCK_PATH).read_text() == first
-    target = repo / "methodology" / "03-sandbox-operations" / "exec.yaml"
+    target = repo / "methodology" / "03-sandbox-operations" / "reconnect.yaml"
     target.write_text(target.read_text() + "\nextra_field: 1\n")
     assert lock.update(repo)
     assert lock.check(repo, require_complete=True) == []

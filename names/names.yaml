@@ -268,16 +268,11 @@ names:
   - {row: 47, kind: "test", id: "list", name: "List", parent: "files", document: "list", page: "read-4kib"}
   - {row: 48, kind: "test", id: "write-4kib", name: "Write 4 KiB", parent: "files", document: "write-4kib", page: "read-4kib"}
   - {row: 49, kind: "test", id: "read-4kib", name: "Read 4 KiB", parent: "files", document: "read-4kib"}
-  - {row: 128, kind: "test", id: "exec-latency-2vcpu-8gib", name: "Latency per Call (2 vCPU / 8 GiB)", parent: "exec", document: "exec-latency-2vcpu-8gib", page: "exec-latency-per-100-calls"}
-  - {row: 129, kind: "test", id: "list-2vcpu-8gib", name: "List (2 vCPU / 8 GiB)", parent: "files", document: "list-2vcpu-8gib", page: "read-4kib"}
-  - {row: 130, kind: "test", id: "write-4kib-2vcpu-8gib", name: "Write 4 KiB (2 vCPU / 8 GiB)", parent: "files", document: "write-4kib-2vcpu-8gib", page: "read-4kib"}
-  - {row: 131, kind: "test", id: "read-4kib-2vcpu-8gib", name: "Read 4 KiB (2 vCPU / 8 GiB)", parent: "files", document: "read-4kib-2vcpu-8gib", page: "read-4kib"}
   - {row: 49, kind: "view", id: "files-read-write", name: "Read and Write", parent: "sandbox-operations", subtitle: "Times repeated requests that read/write a fixed incompressible payload to a sandbox file."}
   - {row: 50, kind: "tab", id: "previews", name: "Previews", parent: "sandbox-operations"}
   - {row: 50, kind: "test", id: "previews", name: "Previews", parent: "previews", document: "previews", presentation: {capability: "previews", stage_labels: "names"}}
   - {row: 51, kind: "tab", id: "reconnect", name: "Reconnect", parent: "sandbox-operations"}
   - {row: 51, kind: "test", id: "reconnect", name: "Reconnect", parent: "reconnect", document: "reconnect"}
-  - {row: 52, kind: "tab", id: "volumes", name: "Volumes", status: coming_soon, parent: "sandbox-operations", gap: "no methodology document yet (stub without an id; plan 6.3 row 65)"}
   - {row: 53, kind: "tab", id: "pause-resume", name: "Pause and Resume", parent: "sandbox-operations"}
   - {row: 53, kind: "test", id: "pause-resume", name: "Resume with Data", parent: "pause-resume", document: "pause-resume", selector: {label: "Paused Disk Size (GiB)", mode: chooses}, presentation: {panel: "pause-resume"}}
   - {row: 54, kind: "variant", id: "empty", name: "Empty", parent: "pause-resume", workload: "empty", selector: {label: "Paused Disk Size (GiB)", mode: chooses, option: "0"}}
@@ -309,6 +304,7 @@ names:
   - {row: 65, kind: "variant", id: "igel", name: "igel (Python)", parent: "image-build-2vcpu-4gib", workload: "igel"}
   - {row: 65, kind: "variant", id: "yjs", name: "Yjs (Node/TS)", parent: "image-build-2vcpu-4gib", workload: "yjs"}
   - {row: 65, kind: "variant", id: "dasel", name: "dasel (Go)", parent: "image-build-2vcpu-4gib", workload: "dasel"}
+  - {row: 65, kind: "tab", id: "volumes", name: "Volumes", status: coming_soon, parent: "sandbox-operations", gap: "no methodology document yet (stub without an id; plan 6.3 row 65)"}
   - {row: 66, kind: "tab", id: "cpu", name: "CPU", measure: "Speed", parent: "machine-performance", selector: {label: "7-Zip Test", mode: chooses}}
   - {row: 67, kind: "test", id: "7-zip-1-thread", name: "7-Zip, 1 Thread", parent: "cpu", document: "7-zip-1-thread", selector: {label: "Threads", mode: chooses, option: "1"}}
   - {row: 68, kind: "test", id: "7-zip-all-vcpus", name: "7-Zip, All vCPUs", parent: "cpu", document: "7-zip-all-vcpus", page: "7-zip-1-thread", selector: {label: "Threads", mode: chooses, option: "All"}}
@@ -328,7 +324,6 @@ names:
   - {row: 76, kind: "variant", id: "fio-1g", name: "1 GiB file", parent: "random-write", workload: "fio-1g"}
   - {row: 77, kind: "tab", id: "filesystem", name: "Filesystem", measure: "Hard-Link Speed", parent: "machine-performance"}
   - {row: 78, kind: "test", id: "hard-links", name: "Hard Links", parent: "filesystem", document: "hard-links"}
-  - {row: 132, kind: "test", id: "hard-links-2vcpu-8gib", name: "Hard Links (2 vCPU / 8 GiB)", parent: "filesystem", document: "hard-links-2vcpu-8gib", page: "hard-links"}
   - {row: 79, kind: "tab", id: "network", name: "Network", parent: "machine-performance"}
   - {row: 80, kind: "test", id: "package-registries", name: "Package Registries", parent: "network", document: "package-registries", selector: {label: "Install", mode: chooses}}
   - {row: 81, kind: "variant", id: "git-clone", name: "git clone", parent: "package-registries", workload: "git-clone"}

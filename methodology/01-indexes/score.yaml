@@ -224,12 +224,6 @@ composition:
     quantity: Score on the test's default configuration
   - id: list
     quantity: Score on the test's default configuration
-  - id: read-4kib-2vcpu-8gib
-    quantity: Score on the test's default configuration
-  - id: write-4kib-2vcpu-8gib
-    quantity: Score on the test's default configuration
-  - id: list-2vcpu-8gib
-    quantity: Score on the test's default configuration
   - id: pause-resume
     quantity: Score on the test's default configuration
   - id: delayed-resume
@@ -257,8 +251,6 @@ composition:
   - id: random-write
     quantity: Score on the test's default configuration
   - id: hard-links
-    quantity: Score on the test's default configuration
-  - id: hard-links-2vcpu-8gib
     quantity: Score on the test's default configuration
   - id: package-registries
     quantity: Score on the test's default configuration

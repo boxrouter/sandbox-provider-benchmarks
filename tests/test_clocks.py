@@ -24,21 +24,17 @@ INCLUDES_NETWORK_LATENCY = {
     "burst-tti",
     "delayed-resume",
     "exec-latency",
-    "exec-latency-2vcpu-8gib",
     "exec-latency-per-100-calls",
     "fork",
     "image-build-2vcpu-4gib",
     "list",
-    "list-2vcpu-8gib",
     "pause-resume",
     "previews",
     "read-4kib",
-    "read-4kib-2vcpu-8gib",
     "reconnect",
     "sequential-tti",
     "snapshot-and-restore",
     "write-4kib",
-    "write-4kib-2vcpu-8gib",
 }
 
 

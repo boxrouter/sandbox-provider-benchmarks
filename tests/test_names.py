@@ -303,24 +303,6 @@ def test_a_subsection_of_the_common_page_is_a_hero_document_of_a_real_section() 
         assert any(expected in error for error in common_subsection_errors(broken, rows, "b"))
 
 
-# Ids of `-2vcpu-8gib` tests that deliberately keep a methodology page of their own.
-OWN_PAGE_2VCPU_8GIB: set[str] = set()
-
-
-def test_a_2vcpu_8gib_variant_joins_its_parents_page() -> None:
-    """Every `-2vcpu-8gib` test is a variant of a test and is drawn on that test's methodology
-    page, so the rail has no third level for it (Hard Links had its own page until 2026-11-10)."""
-    document = yaml.safe_load((ROOT / "names" / "names.yaml").read_text())
-    variants = [
-        row
-        for row in document["names"]
-        if row["kind"] == "test" and row["id"].endswith("-2vcpu-8gib")
-    ]
-    assert variants
-    own_page = {row["id"] for row in variants if "page" not in row}
-    assert own_page <= OWN_PAGE_2VCPU_8GIB, sorted(own_page - OWN_PAGE_2VCPU_8GIB)
-
-
 def test_composite_statistics_selectors_only_own_their_options() -> None:
     document = yaml.safe_load((ROOT / "names" / "names.yaml").read_text())
     selectors = [row["selector"] for row in document["names"] if row["kind"] == "index"]
@@ -830,13 +812,13 @@ def test_every_methodology_page_has_a_subtitle_to_draw(checkout: Path) -> None:
 
 def test_a_test_on_a_combined_page_explains_itself_under_metrics(checkout: Path) -> None:
     """The Metrics section draws each test of a combined page as a subsection: its name, then its
-    metric paragraph. A member (folded 8 GiB variant, All vCPUs) or a host without one would leave
-    a heading with nothing under it (hard-links-2vcpu-8gib on 2026-11-10)."""
+    metric paragraph. A member (All vCPUs) or a host without one would leave a heading
+    with nothing under it."""
     root = checkout
     assert reader_errors(root) == []
     path = root / "reader" / "methods.yaml"
     source = yaml.safe_load(path.read_text())
-    for identifier in ("hard-links-2vcpu-8gib", "read-4kib", "7-zip-all-vcpus"):
+    for identifier in ("read-4kib", "7-zip-all-vcpus"):
         notes = source["methods"][identifier]["notes"]
         wording = notes.pop("metric")
         path.write_text(yaml.safe_dump(source, sort_keys=False))
