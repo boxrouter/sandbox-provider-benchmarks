@@ -437,6 +437,7 @@
     "worst_trial_marker": "c",
     "network_marker": "d",
     "nearest_size_marker": "e",
+    "unsupported_marker": "f",
     "nearest_size_footer_template": "{marker} {providers} {verb} the typical {sizes} machine {size_word}.",
     "nearest_size_forms": {
       "verb_one": "doesn't match",

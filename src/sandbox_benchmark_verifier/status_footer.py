@@ -99,7 +99,14 @@ def _clauses(
 
 
 def _line_template(policy: Mapping[str, Any], status: str) -> tuple[str, str]:
-    """The footer template of a status's line and the marker that starts it, if any."""
+    """The footer template of a status's line and the marker that starts it, if any.
+
+    A line headed by ``in_development`` itself (Not Supported) names providers whose drawn value
+    substitutes units they cannot run, so it starts with a marker of its own. The providers drawn
+    without a bar share the Not Displayed line instead (``footer_group``).
+    """
+    if status == "in_development":
+        return str(policy["incomplete_footer_template"]), str(policy["unsupported_marker"])
     incomplete = status in policy.get("incomplete_statuses", [])
     template = policy["incomplete_footer_template" if incomplete else "template"]
     return str(template), str(policy.get("incomplete_marker", ""))

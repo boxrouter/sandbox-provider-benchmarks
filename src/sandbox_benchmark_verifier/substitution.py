@@ -112,6 +112,8 @@ def _incomplete_line_errors(footer: Mapping[str, Any]) -> list[str]:
         errors.append(f"{INCOMPLETE_RULE}: the incomplete marker is one glyph")
     if set(footer.get("incomplete_statuses", [])) != set(_LEVEL_FIELDS):
         errors.append(f"{INCOMPLETE_RULE}: the incomplete line covers filled and filled_units only")
+    if len(str(footer.get("unsupported_marker", ""))) != 1:
+        errors.append(f"{INCOMPLETE_RULE}: the Not Supported marker is one glyph")
     return errors + _nearest_size_line_errors(footer)
 
 

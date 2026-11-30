@@ -197,11 +197,26 @@ def test_an_incomplete_footer_starts_with_the_marker_and_says_provider_failures(
         assert any("differs from the owned" in e for e in rendered_content_errors(criteria, scope))
 
 
+def test_a_not_supported_line_of_drawn_providers_starts_with_its_own_marker() -> None:
+    """Andre, 2026-11-30: a unit a provider cannot run is not a failure."""
+    criteria = content_criteria()
+    marker = criteria["ranking_status_footer"]["unsupported_marker"]
+    scope = capture()
+    footer = status_footer()
+    scope["slots"].extend([{"slot": "chart.bar-row", "text": "Blaxel 52 s"}, footer])
+    footer["status"] = "in_development"
+    footer["providers"] = [{"provider": "Blaxel", "reason": "gin and gson"}]
+    footer["text"] = f"{marker} Not Supported: Blaxel (gin and gson)"
+    assert rendered_content_errors(criteria, scope) == []
+    footer["text"] = "Not Supported: Blaxel (gin and gson)"
+    assert any("differs from the owned" in e for e in rendered_content_errors(criteria, scope))
+
+
 def test_every_footnote_marker_is_one_small_letter_with_one_meaning() -> None:
     """Andre, 2026-11-24: each footnote kind is a superscript letter, the same on every chart."""
     policy = content_criteria()["ranking_status_footer"]
     markers = [value for key, value in policy.items() if key.endswith("_marker")]
-    assert sorted(markers) == ["a", "b", "c", "d", "e"]
+    assert sorted(markers) == ["a", "b", "c", "d", "e", "f"]
     assert [
         policy[key] for key in ("incomplete_marker", "substituted_marker", "worst_trial_marker")
     ] == ["a", "b", "c"]

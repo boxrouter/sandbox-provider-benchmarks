@@ -2707,7 +2707,10 @@ presentation:
       order from the published status policy. Show each warning inline, with plain provider names and
       no hover card or popover covering another panel element. Mark every provider named in an
       incomplete line (Provider Failures) with ranking_status_footer.incomplete_marker on its value, and end that
-      line with the owner sentence. The marker is set as a superscript, at {parameters.marker_scale}
+      line with the owner sentence. A provider whose drawn value substitutes units it cannot run is named
+      on a line of its own, headed Not Supported, that starts with
+      ranking_status_footer.unsupported_marker; mark its value with that marker in the same way. A marker
+      is set as a superscript, at {parameters.marker_scale}
       of the surrounding text size, raised by {parameters.marker_raise_em} em.
     parameters:
       marker_scale: 0.7
