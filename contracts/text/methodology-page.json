@@ -328,7 +328,7 @@
     "expected_body": "Expected Response",
     "failure_policy": "Failure Policy",
     "file_count": "File Count",
-    "first_command": "{name:stage.load-runtimes}",
+    "first_command": "{name:stage.first-exec}",
     "first_commands": "First Commands",
     "formula": "Formula",
     "four_fio_rows": "Four Disk Workloads",

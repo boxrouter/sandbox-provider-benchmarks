@@ -260,6 +260,7 @@ names:
   - {row: 43, kind: "variant", id: "n10", name: "10 sandboxes", parent: "burst-tti", workload: "n10"}
   - {row: 43, kind: "variant", id: "n20", name: "20 sandboxes", parent: "burst-tti", workload: "n20"}
   - {row: 43, kind: "variant", id: "n50", name: "50 sandboxes", parent: "burst-tti", workload: "n50"}
+  - {row: 43, kind: "stage", id: "first-exec", name: "First Exec", parent: "create"}
   - {row: 44, kind: "tab", id: "exec", name: "Exec", parent: "sandbox-operations"}
   - {row: 127, kind: "test", id: "exec-latency-per-100-calls", name: "Latency per 100 Calls", parent: "exec", document: "exec-latency-per-100-calls", selector: {label: "View", mode: chooses, option: "Per 100 Calls"}}
   - {row: 45, kind: "test", id: "exec-latency", name: "Latency per Call", parent: "exec", document: "exec-latency", page: "exec-latency-per-100-calls", selector: {label: "View", mode: chooses, option: "Per Call"}}
@@ -295,7 +296,7 @@ names:
   - {row: 60, kind: "test", id: "fork", name: "Fork", parent: "snapshots", document: "fork", selector: {label: "Fork #", mode: narrows}, presentation: {stage_labels: "names"}}
   - {row: 61, kind: "stage", id: "snapshot", name: "Snapshot", parent: "snapshots"}
   - {row: 61, kind: "stage", id: "create-from-snapshot", name: "Create from Snapshot", parent: "snapshots"}
-  - {row: 61, kind: "stage", id: "load-runtimes", name: "Load Runtimes"}
+  - {row: 61, kind: "stage", id: "load-runtimes", name: "Load Runtimes", parent: "snapshots"}
   - {row: 62, kind: "tab", id: "image-build", name: "Image Build", parent: "sandbox-operations", presentation: {panel: "image-build"}}
   - {row: 63, kind: "test", id: "image-build-2vcpu-4gib", name: "Image Build (2 vCPU / 4 GiB)", status: "off", parent: "image-build", document: "image-build-2vcpu-4gib", selector: {label: "Image", mode: chooses}}
   - {row: 65, kind: "variant", id: "standard", name: "Standard", parent: "image-build-2vcpu-4gib", workload: "standard"}

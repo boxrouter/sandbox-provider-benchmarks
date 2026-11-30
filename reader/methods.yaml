@@ -840,17 +840,17 @@ methods:
   pause-resume:
     headline_steps: [resume, data_back]
     step_notes:
-      data_back: "The data read-back command reads the entire payload with `dd` (`iflag=direct` where supported). An untimed check then verifies its SHA-256 digest."
+      data_back: "For the marker file and the files on disk, the command is `dd` (`iflag=direct` only on disk, where supported), and an untimed check then verifies the SHA-256 digest of what it read. For the memory payload, the process that holds it computes the SHA-256 digest of its buffer inside the timed {name:stage.read}, and the untimed check compares that digest with the one recorded before the pause."
       load: "An untimed load step generates the selected payload and records its SHA-256 digest."
     clock: [runner]
     notes:
       opening: '{param:reader.common.blocks.pause-resume.opening}'
       introduction: 'Times a sandbox''s pause, its resume and a file read afterwards, under different disk loads.'
-      metric: '{name:test.pause-resume} is the sum of two timed post-pause stages: {name:stage.resume} (the `resume` API call) and {name:stage.read} (the command that reads the full seeded payload; an untimed check then verifies its SHA-256 digest), charted alongside {name:stage.pause} (the `pause` API call).'
+      metric: '{name:test.pause-resume} is the sum of two timed post-pause stages: {name:stage.resume} (the `resume` API call) and {name:stage.read} (reading the full seeded payload: `dd` reads a file, and, for {name:variant.memory-1gib}, the process that holds the payload computes its SHA-256 digest; an untimed check then verifies the digest), charted alongside {name:stage.pause} (the `pause` API call).'
       setup: '{param:reader.common.blocks.common.sandbox}.'
       workload: |-
         The {count:measured.procedure.variants} data-load variants are {name:variant.empty} ({param:measured.procedure.variants.0.parameters.bytes}-byte marker file), {name:variant.memory-1gib} (pinned in a live process), and {size:measured.procedure.variants.2.parameters.bytes}, {size:measured.procedure.variants.3.parameters.bytes}, or {size:measured.procedure.variants.4.parameters.bytes} on disk ({size:measured.procedure.variants.4.parameters.bytes} is the default headline variant). Every payload is filled from a seeded pseudo-random stream (`seed = {param:measured.procedure.variants.0.parameters.seed}`) so storage deduplication or zero-page compression cannot short-circuit the state transfer.
-      trial_steps: '[[steps: create, load]]Create sandbox, generate the selected payload, drop the page cache on disk variants where permitted, and wait 60 s for disk writeback to settle (untimed); then [[steps: pause]]call `pause` ({name:stage.pause}); then [[steps: resume]]immediately call `resume` ({name:stage.resume}); then [[steps: data_back]]read the file with `dd` ({name:stage.read}); then [[steps: destroy]]destroy sandbox (untimed).'
+      trial_steps: '[[steps: create, load]]Create sandbox, generate the selected payload, drop the page cache on disk variants where permitted, and wait 60 s for disk writeback to settle (untimed); then [[steps: pause]]call `pause` ({name:stage.pause}); then [[steps: resume]]immediately call `resume` ({name:stage.resume}); then [[steps: data_back]]read the {param:measured.procedure.variants.0.parameters.bytes}-byte marker file or the {size:measured.procedure.variants.2.parameters.bytes}, {size:measured.procedure.variants.3.parameters.bytes} or {size:measured.procedure.variants.4.parameters.bytes} file on disk with `dd`, or have a process hash its {size:measured.procedure.variants.1.parameters.bytes} in memory ({name:stage.read}); then [[steps: destroy]]destroy sandbox (untimed).'
       limitations:
       - Evaluates resume time on a single sandbox, sent immediately after the previous pause returns.
       - Only providers with an explicit `pause` command or equivalent are tested.
@@ -865,7 +865,7 @@ methods:
       failure_policy: |-
         {param:reader.common.blocks.common.failures_citation}
 
-        Providers that do not support `pause` and `resume` are shown as {param:content.ranking_statuses.in_development.label}. A trial succeeds only when `pause`, `resume`, and {name:stage.read} complete within timeout, the post-resume SHA-256 digest and byte count match the pre-pause payload, and the sandbox is destroyed.
+        Providers that do not support `pause` and `resume` are shown as {param:content.ranking_statuses.in_development.label}. A trial succeeds only when `pause`, `resume`, and {name:stage.read} complete within timeout, the post-resume SHA-256 digest matches that of the pre-pause payload, and the sandbox is destroyed.
     stages:
       pause:
         start: Pause request is sent

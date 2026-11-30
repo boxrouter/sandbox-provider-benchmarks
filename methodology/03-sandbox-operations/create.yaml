@@ -111,8 +111,8 @@ procedure:
     record_steps:
     - create
   - id: ready
-    name: '{name:stage.load-runtimes}'
-    label: '{name:stage.load-runtimes}'
+    name: '{name:stage.first-exec}'
+    label: '{name:stage.first-exec}'
     show: stack
     action: Send true as soon as that sandbox's create returns, and again after each not-ready answer
       (HTTP 502, 503 or 504, or a refused or reset connection), with waits that grow from 20 ms to 200 ms and
@@ -146,7 +146,7 @@ procedure:
     record_steps:
     - create
   - id: first-command
-    name: '{name:stage.load-runtimes}'
+    name: '{name:stage.first-exec}'
     record_steps:
     - ready
 timing_boundaries:
@@ -332,8 +332,8 @@ procedure:
     record_steps:
     - create
   - id: first_command
-    name: '{name:stage.load-runtimes}'
-    label: '{name:stage.load-runtimes}'
+    name: '{name:stage.first-exec}'
+    label: '{name:stage.first-exec}'
     show: stack
     action: Send the variant's command as soon as create returns, with no other request or command in
       between.
@@ -362,7 +362,7 @@ procedure:
     record_steps:
     - create
   - id: first-command
-    name: '{name:stage.load-runtimes}'
+    name: '{name:stage.first-exec}'
     record_steps:
     - first-true
 timing_boundaries:
