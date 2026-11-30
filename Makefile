@@ -1,6 +1,6 @@
 .PHONY: check format lint lint-reuse lint-text lint-ruff lint-mypy lint-pyright lint-pylint public-text-check \
 	release-check release-text release-validate release-pytest
-UV := $(abspath .venv/bin/uv)
+UV := uv
 # pytest workers: half the cores up to 8 (the machine is shared); set PYTEST_WORKERS to change.
 PYTEST_WORKERS ?= $(shell cores=$$(nproc); n=$$((cores / 2)); echo $$((n < 1 ? 1 : n > 8 ? 8 : n)))
 
@@ -14,7 +14,7 @@ lint-reuse:
 	bash scripts/check_reuse.sh
 
 lint-text:
-	$(UV) run --locked python scripts/scan-public-text-blocklist.py
+	@$(call scan)
 
 lint-ruff:
 	$(UV) run --locked ruff format --check .
@@ -37,7 +37,13 @@ check: lint
 	@$(call stage,build,task_build_dir=$$(mktemp -d); trap 'rm -rf "$$task_build_dir"' EXIT HUP INT TERM; \
 		$(UV) build --out-dir "$$task_build_dir" && \
 		$(UV) run --locked python tests/check_distribution.py "$$task_build_dir" && \
-		$(UV) run --locked python scripts/scan-public-text-blocklist.py "$$task_build_dir"/*)
+		$(call scan,"$$task_build_dir"/*))
+
+# The public-text scan: $(call scan,<archives>). It needs the PUBLIC_TEXT_BLOCKLIST variable, which publishing
+# requires. Where the variable is unset there is no list, so the scan says that it was skipped. A variable that is
+# set but empty fails the scan.
+scan = if [ -z "$${PUBLIC_TEXT_BLOCKLIST+set}" ]; then echo "public-text scan skipped: PUBLIC_TEXT_BLOCKLIST is not set"; \
+	else $(UV) run --locked python scripts/scan-public-text-blocklist.py $(1); fi
 
 # Run a stage and print its wall time: $(call stage,<name>,<command>).
 stage = start=$$(date +%s); $(2); status=$$?; echo "stage $(1): $$(( $$(date +%s) - start )) s"; exit $$status
