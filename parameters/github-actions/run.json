@@ -2,7 +2,7 @@
   "$schema": "../../schemas/run-definition.schema.json",
   "schema": "boxrouter.bench.run/1",
   "id": "github-actions",
-  "version": 1,
+  "version": 2,
   "variants": "workloads.json",
   "handler": "github_actions",
   "sandboxes": 1,

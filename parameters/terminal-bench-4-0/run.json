@@ -2,7 +2,7 @@
   "$schema": "../../schemas/run-definition.schema.json",
   "schema": "boxrouter.bench.run/1",
   "id": "terminal-bench-4-0",
-  "version": 1,
+  "version": 2,
   "variants": "workloads.json",
   "sandboxes": 1,
   "kind": "machine-performance",

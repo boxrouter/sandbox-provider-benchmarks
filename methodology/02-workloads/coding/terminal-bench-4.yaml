@@ -143,7 +143,7 @@ cost:
   method: provider_reported_or_priced
 parameters:
   path: parameters/terminal-bench-4-0/
-  sha256: 3d0bf2714dc6466f0ba3cc8e25e4101d6f9ecf4041f78cda8ab9b5c9f802883f
+  sha256: 46fbabcb1a8c0ddbbba27b2ac0ec146495a29a920b5cea42d2f9e31a8bd16f99
 capabilities:
   required: []
 interpretation:

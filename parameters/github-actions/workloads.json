@@ -199,7 +199,7 @@
           "id": "checkout"
         },
         {
-          "command": "sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential pkg-config libssl-dev libasound2-dev libdbus-1-dev libxcb-shape0-dev libxcb-xfixes0-dev",
+          "command": "sudo sed -i -E 's#^URIs: https?://[^ ]*[.]ubuntu[.]com.*#URIs: https://pkgs-3a397b651ec62ccf.s3.us-east-1.amazonaws.com/ubuntu/20261101T000000Z#' /etc/apt/sources.list.d/ubuntu.sources && ! grep -rqsE '^(URIs:|deb ).*[.]ubuntu[.]com' /etc/apt/sources.list /etc/apt/sources.list.d && sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq build-essential pkg-config libssl-dev libasound2-dev libdbus-1-dev libxcb-shape0-dev libxcb-xfixes0-dev",
           "directory": "/workspace/src",
           "group": "setup",
           "id": "system-packages",
@@ -239,7 +239,7 @@
     },
     "id": "spotify-player",
     "label": "Rust (spotify-player)",
-    "version": "sha256:cf60629df7d0c8fd"
+    "version": "sha256:112d011a71c5d49d"
   },
   {
     "data": {
@@ -267,7 +267,7 @@
           "id": "checkout"
         },
         {
-          "command": "sudo apt-get update && sudo apt-get install -y automake autoconf libtool crossbuild-essential-amd64",
+          "command": "sudo sed -i -E 's#^URIs: https?://[^ ]*[.]ubuntu[.]com.*#URIs: https://pkgs-3a397b651ec62ccf.s3.us-east-1.amazonaws.com/ubuntu/20261101T000000Z#' /etc/apt/sources.list.d/ubuntu.sources && ! grep -rqsE '^(URIs:|deb ).*[.]ubuntu[.]com' /etc/apt/sources.list /etc/apt/sources.list.d && sudo apt-get update && sudo apt-get install -y automake autoconf libtool crossbuild-essential-amd64",
           "directory": "/workspace/src",
           "group": "setup",
           "id": "packages",
@@ -296,7 +296,7 @@
     },
     "id": "jq",
     "label": "C (jq)",
-    "version": "sha256:99d7c3d6ea1e3916"
+    "version": "sha256:e9a5e8b91c3bcd5e"
   },
   {
     "data": {

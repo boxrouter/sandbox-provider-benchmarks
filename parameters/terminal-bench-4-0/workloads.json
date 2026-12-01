@@ -262,12 +262,12 @@
   "repo": "https://github.com/harbor-framework/terminal-bench",
   "setup": [
    "cp -a tasks/session-window-debug/environment /opt/task-environment && find . -mindepth 1 -maxdepth 1 -exec rm -rf {} + && cp -a /opt/task-environment/. . && rm -f Dockerfile",
-   "apt-get update && apt-get install -y --no-install-recommends tmux && rm -rf /var/lib/apt/lists/*",
+   "sed -i -E 's#^URIs: https?://[^ ]*[.]ubuntu[.]com.*#URIs: https://pkgs-3a397b651ec62ccf.s3.us-east-1.amazonaws.com/ubuntu/20261101T000000Z#' /etc/apt/sources.list.d/ubuntu.sources && ! grep -rqsE '^(URIs:|deb ).*[.]ubuntu[.]com' /etc/apt/sources.list /etc/apt/sources.list.d && apt-get update && apt-get install -y --no-install-recommends tmux && rm -rf /var/lib/apt/lists/*",
    "/opt/venv/bin/pip install --no-cache-dir uv==0.9.5",
    "mkdir -p /logs/agent/sessions/debug /logs/agent/sessions/projects/-app/memory /logs/agent/sessions/shell-snapshots /logs/agent/sessions/statsig /logs/agent/sessions/todos /logs/agent/sessions/skills"
   ],
   "short": "session-window-debug",
-  "version": "sha256:abdfc656ab5f35f6",
+  "version": "sha256:604cf4a5bbc9df3c",
   "workdir": "/app"
  }
 ]
