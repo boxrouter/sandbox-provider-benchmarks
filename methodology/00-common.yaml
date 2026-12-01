@@ -67,8 +67,8 @@ failure_policy:
     number of successful trials from the run's configuration is reached. A failed trial runs again as a new trial,
     at most three attempts for each success the cell still needs, and the cell stops early after three failures in
     a row at the same step with the same error. A trial that BoxRouter's own script, software or account limits
-    ended, or a package server outside the provider (such as Ubuntu's, answering a setup's package download with a
-    server error or not in time), is left out of the published data and counted as excluded.
+    ended, or a server outside the provider (such as Ubuntu's package servers, or the host a setup downloads a tool
+    from, answering with a server error or not in time), is left out of the published data and counted as excluded.
   success: Every benchmark-specific check passes and every resource the trial created is deleted.
   provider_errors:
   - Create and transport errors, and a sandbox that stops answering.
