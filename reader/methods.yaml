@@ -693,8 +693,8 @@ methods:
       first_command: Sent once by the benchmark script, as soon as `create` returns, with no ready check before it and no retry. A not-ready answer (HTTP 502, 503 or 504, or a refused or reset connection) ends the trial like any other error.
     notes:
       opening: '{param:reader.common.blocks.create.opening}'
-      introduction: 'Times each sandbox from its create request until its first command returns.'
-      metric: '{name:test.sequential-tti} is the duration from the start of `create` until the first command inside the sandbox returns its expected output, computed as the sum of {name:stage.create} and {param:measured.procedure.stages.1.name}.'
+      introduction: 'Times each sandbox''s create request and its first command.'
+      metric: '{name:test.sequential-tti} is the sum of {name:stage.create} and {param:measured.procedure.stages.1.name}: the time of `create` plus the time of the first command inside the sandbox, which must return its expected output. Time between the two calls is not counted.'
       setup: |-
         Each trial starts one sandbox from the provider's prepared copy of BoxRouter's pinned standard image, with nothing added.
       trial_steps: '[[steps: create]]Call `create` ({name:stage.create}) [[steps: first_command]]and immediately dispatch the selected first command ({param:measured.procedure.stages.1.name}); then [[steps: destroy]]destroy the sandbox.'

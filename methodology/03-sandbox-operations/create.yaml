@@ -243,8 +243,8 @@ name: '{name:test.sequential-tti}'
 category: sandbox_operation
 headline: Create to first command
 notes:
-  what_this_measures: The result measures from dispatch of a create request until the selected first command
-    returns successfully.
+  what_this_measures: The result measures a create request and then the selected first command, each from its
+    dispatch until it returns successfully. Time between the two calls is not counted.
   how_to_read: The {param:sequential-tti.statistics.primary} is shown in {unit:time_to_interactive};
     {direction:time_to_interactive}.
   summary: >-
@@ -259,8 +259,8 @@ metrics:
 - name: time_to_interactive
   unit: ms
   direction: lower_is_better
-  description: Create request start to the first command's exit code returned, per sandbox.
-  formula: end(first-true) - start(create)
+  description: Create call time plus first command time, per sandbox. Time between the two calls is not counted.
+  formula: total(create) + total(first-true)
   quantity: time
   per: sandbox
 environment:
