@@ -3,7 +3,7 @@
   "$id": "https://boxrouter.ai/schemas/bench/results.schema.json",
   "title": "Benchmark results",
   "description": "results.json: what `bench summarize` derives from one run's run.jsonl, and the only data the benchmarks pages read. Labels, units, better direction, step order and colours come from the pinned methodology release; this file carries ids and numbers. Every property's description ends with `Read by:` and the ids of the readers (see `readers`) that draw it. Read by: build.",
-  "schema_version": "1.16.0",
+  "schema_version": "1.17.0",
   "readers": {
     "build": "The web build: pin and version checks, the join keys every panel selects cells by, the provider pages and sitemap it draws.",
     "downloads": "/benchmarks/results.json, run.jsonl, results.md and llms.txt, and their immutable run addresses.",
@@ -243,10 +243,10 @@
       "required": ["label", "unknown"],
       "description": "Provider cost as read, never estimated. Read by: cost, frontier.",
       "properties": {
-        "label": {"enum": ["reported", "calculated", "unknown"], "description": "reported: every success's cost is Reported. calculated: each is Reported or Calculated. unknown: some success has no cost. Read by: cost."},
-        "per_success_usd": {"$ref": "#/$defs/Series", "description": "Cost per success in USD: mean with its bootstrap. Absent when label is unknown. Read by: cost, frontier."},
+        "label": {"enum": ["reported", "calculated", "unknown"], "description": "Over the successes that have a cost: reported when every one is Reported, calculated when each is Reported or Calculated. unknown: no success has a cost. Read by: cost."},
+        "per_success_usd": {"$ref": "#/$defs/Series", "description": "Cost per success in USD over the successes that have a cost: mean with its bootstrap. Absent when label is unknown. Read by: cost, frontier."},
         "unknown": {"type": "integer", "minimum": 0, "description": "Successes without a cost; the page names the count. Read by: cost, indexes."},
-        "reason": {"$ref": "#/$defs/Id", "description": "Present when label is unknown: the methodology's `not_displayed` reason id, `no-provider-cost` when no success has a cost, else `trial-without-provider-cost`. Read by: cost, states."},
+        "reason": {"$ref": "#/$defs/Id", "description": "Present when label is unknown: the methodology's `not_displayed` reason id `no-provider-cost`. Read by: cost, states."},
         "not_final": {"type": "integer", "minimum": 0, "description": "Successes whose cost may still change. Read by: cost."}
       }
     },
@@ -303,7 +303,7 @@
           "properties": {
             "label": {"enum": ["reported", "calculated", "unknown"], "description": "The weakest label of the pooled cells. Read by: cost."},
             "value": {"anyOf": [{"$ref": "#/$defs/Value"}, {"type": "null"}], "description": "Geometric mean over variants of each variant's cost, a variant the provider did not complete, or has no sourced cost on, taking the highest cost any provider recorded on it (01-indexes/cost.yaml); null when label is unknown. Read by: cost, frontier."},
-            "reason": {"$ref": "#/$defs/Id", "description": "Present when label is unknown: `no-provider-cost` when no pooled cell has a provider-sourced cost on any trial, else `trial-without-provider-cost`: the provider has no unit with a sourced cost on every trial, so nothing is filled (ids of the methodology's cost documents). Read by: cost, states."},
+            "reason": {"$ref": "#/$defs/Id", "description": "Present when label is unknown: `no-provider-cost`, no pooled cell has a provider-sourced cost on any trial (an id of the methodology's cost documents). Read by: cost, states."},
             "p95": {"type": ["number", "null"], "description": "Nearest rank over the pooled per-success costs; null unless every variant is complete and has a sourced cost, and the pool has at least the tail floor's successes. Read by: cost."},
             "filled": {"$ref": "#/$defs/Pool/properties/metrics/additionalProperties/properties/filled", "description": "Variants this provider did not complete or has no sourced cost on, each with the highest cost any provider recorded on it. Read by: cost."}
           }
@@ -340,7 +340,7 @@
             "properties": {
               "provider": {"$ref": "#/$defs/Id", "description": "Provider id. Read by: indexes, score-tree."},
               "value": {"type": ["number", "null"], "description": "The provider's index value; null when not displayed. Read by: indexes."},
-              "reason": {"$ref": "#/$defs/Id", "description": "On a cost index or cost score row whose value is null: the id of the `not_displayed` reason in the methodology's cost documents that holds (`no-provider-cost`, `trial-without-provider-cost` or `zero-unit-cost`); absent when the value is present. Read by: indexes, states."},
+              "reason": {"$ref": "#/$defs/Id", "description": "On a cost index or cost score row whose value is null: the id of the `not_displayed` reason in the methodology's cost documents that holds (`no-provider-cost` or `zero-unit-cost`); absent when the value is present. Read by: indexes, states."},
               "filled": {"type": "array", "items": {"$ref": "#/$defs/Id"}, "description": "Input documents the provider has no result in, filled by the composition's rule. Read by: indexes."},
               "parts": {"type": "array", "items": {"$ref": "#/$defs/IndexPart"}, "description": "The value each input took, or the score tree's top parts. Read by: indexes, score-tree."}
             }

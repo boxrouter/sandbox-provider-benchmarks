@@ -47,8 +47,8 @@ statistics:
 cost:
   method: provider_reported_or_priced
   counted_sandboxes: A unit's cost is the sum of the costs of the sandboxes it created.
-  per_success: The displayed cost is the total cost of the successful attempts divided by their count, shown per
-    success or per 1,000 successes. The run's records retain the cost of every attempt, including failed ones.
+  per_success: The displayed cost is the total cost of the successful attempts that have a cost divided by their
+    count, shown per success or per 1,000 successes; the page shows how many of the successes had one. The run's records retain the cost of every attempt, including failed ones.
   pricing_reference:
     repository: sandbox-provider-pricing
     document: cost-method.json

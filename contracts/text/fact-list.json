@@ -2,6 +2,7 @@
   "fact_unknown": "Unknown",
   "fact_interval_of_median": "95% Interval of the Median",
   "fact_cost": "Cost",
+  "fact_cost_coverage": "{exact} of {successes} trials have a cost",
   "fact_received": "Received",
   "fact_setup_size": "Size",
   "fact_setup_image": "Image",

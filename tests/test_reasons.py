@@ -78,12 +78,14 @@ def test_hover_templates_keep_retired_templates_out() -> None:
 # ("Call 7,112 of 10,000": Andre, 2026-11-12, D62, "label which one it is out of the 10,000") and a
 # dot's trial ("Trial 3 of 20"). The two counts that were kept, a provider page's capability count
 # and the runner's burst failure cause, were reworded without "of" (Andre, 2026-11-24, N1-counts).
+# The Cost drill-down's "8 of 10 trials have a cost" is Andre's wording for D142 v1 (2026-12-01).
 # A new one fails here.
 N_OF_M = re.compile(r"\{[^{}]+\} of \{[^{}]+\}|\b\d[\d,]* of \d[\d,]*\b")
 N_OF_M_KEPT = {
     "methodology_page.pages.rank",
     "hover_templates.chart_trial_of",
     "hover_templates.chart_call_of",
+    "fact_list.fact_cost_coverage",
 }
 
 

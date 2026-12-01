@@ -39,10 +39,6 @@ composition:
   inclusion: Only providers that have a result of their own in at least one workload of the scope. A provider
     with results but no provider-sourced cost in a workload has no cost score for it.
   not_displayed:
-  - id: trial-without-provider-cost
-    condition: At least one counted trial of the provider in a workload has no provider-sourced cost.
-    reason: The page names how many of the counted trials have no provider-sourced cost; the provider
-      has no cost, never a zero or a range.
   - id: zero-unit-cost
     condition: A unit's cost on the chosen statistic is zero.
     reason: A unit costs nothing, so the geometric mean is undefined and the provider has no cost.
@@ -91,7 +87,7 @@ cost:
     has no cost on this composite; it is never zero and never a range.
 interpretation:
   limits:
-  - Every counted trial must have an exact provider-reported or calculated cost.
+  - A unit's cost is over its successful trials that have an exact provider-reported or calculated cost.
   - The composite excludes failed attempts from the successful-unit costs.
 
 

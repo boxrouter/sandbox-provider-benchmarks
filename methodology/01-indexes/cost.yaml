@@ -30,8 +30,8 @@ composition:
   per_input_value: >-
     The geometric mean, over the units (traces or jobs) that some provider completed in that
     workload, of each unit's cost on the unit statistic (the median unless the reader chooses the mean
-    or the 95th percentile) over its successful trials, taken only where every counted trial of the
-    provider on the unit has a provider-reported or calculated cost (an exact total: no estimate and no range). A workload value is rounded to 5 significant figures once, when it is published; a composite combines the workload values before that rounding.
+    or the 95th percentile) over its successful trials that have a provider-reported or calculated cost (an
+    exact total: no estimate and no range). A workload value is rounded to 5 significant figures once, when it is published; a composite combines the workload values before that rounding.
     If a unit has a failed attempt with an explicitly recorded owner other than the provider, omit
     that unit for every provider unless a later successful rerun replaces the failure. Treat an
     unknown owner as provider-owned. For each remaining unit a provider did not complete, or has no exact cost
@@ -48,11 +48,6 @@ composition:
     each workload on its own leaderboard, with its Not offered status and reason. A workload where it has
     results but no provider-sourced cost on any unit is not substituted.
   not_displayed:
-  - id: trial-without-provider-cost
-    condition: At least one counted trial of the provider in a workload has no provider-sourced cost.
-    reason: The page names how many of the counted trials have no provider-sourced cost; the provider
-      has no cost, never a zero or a range. In this composite that holds only where no unit of the workload has
-      a cost on every counted trial; any other unit without one is substituted.
   - id: zero-unit-cost
     condition: A unit's cost on the chosen statistic is zero.
     reason: A unit costs nothing, so the geometric mean is undefined and the provider has no cost.
