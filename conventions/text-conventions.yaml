@@ -2543,12 +2543,13 @@ presentation:
       - presentation.panel
     target: scope
   - id: bar-break
-    text: A hero panel draws a bar that is more than {parameters.break_over} times the next longest bar of the same panel as a cut bar.
+    text: A hero panel on the benchmarks overview draws a bar that is more than {parameters.break_over} times the next longest bar of the same panel as a cut bar.
       The scale ends at the larger of {parameters.next_multiple} times the next longest bar and {parameters.cut_multiple} times the cut bar,
       rounded up to a round number, and the cut bar fills the plot to that end. The cut bar shows two slanted gaps at
       {parameters.at_pct} % of its length, each {parameters.gap_px} px wide and {parameters.spacing_px} px apart, tilted at {parameters.angle_deg} degrees,
       and keeps its full value label. Every bar starts at the same zero line, and a panel with no bar over
-      {parameters.break_over} times the next longest has no cut bar and no gap.
+      {parameters.break_over} times the next longest has no cut bar and no gap. A hero panel on a provider page has no cut bar, and its scale
+      ends at the largest bar rounded up to a round number.
     parameters:
       break_over: 2
       next_multiple: 1.25
