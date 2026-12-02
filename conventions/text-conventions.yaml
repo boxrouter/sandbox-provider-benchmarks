@@ -2542,6 +2542,31 @@ presentation:
       slots:
       - presentation.panel
     target: scope
+  - id: bar-break
+    text: A hero panel draws a bar that is more than {parameters.break_over} times the next longest bar of the same panel as a cut bar.
+      The scale ends at the larger of {parameters.next_multiple} times the next longest bar and {parameters.cut_multiple} times the cut bar,
+      rounded up to a round number, and the cut bar fills the plot to that end. The cut bar shows two slanted gaps at
+      {parameters.at_pct} % of its length, each {parameters.gap_px} px wide and {parameters.spacing_px} px apart, tilted at {parameters.angle_deg} degrees,
+      and keeps its full value label. Every bar starts at the same zero line, and a panel with no bar over
+      {parameters.break_over} times the next longest has no cut bar and no gap.
+    parameters:
+      break_over: 2
+      next_multiple: 1.25
+      cut_multiple: 0.5
+      at_pct: 80
+      gap_px: 5
+      spacing_px: 4.9
+      angle_deg: 110
+    severity: error
+    predicate:
+      kind: schema
+      value: cut-bar-scale-and-gaps-from-parameters
+      evidence_required: true
+      checked_by: web
+    applies_to:
+      slots:
+      - presentation.panel
+    target: scope
   - id: hide-control-gutter
     text: Place each chart's hide control, a {parameters.hide_size_px} px square, {parameters.hide_left_px} px from the panel's left edge,
       {parameters.name_gap_px} px before the provider name's hover box, which pads the name by {parameters.name_pad_px} px.
