@@ -107,7 +107,6 @@
                 }
               },
               "own_time_total": {"const": true},
-              "capability": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
               "stage_labels": {"const": "names"}
             }
           },

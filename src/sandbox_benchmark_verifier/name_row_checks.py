@@ -23,11 +23,6 @@ def presentation_errors(row: dict[str, Any], rows: list[dict[str, Any]], where: 
     if row["kind"] not in ("test", "tab"):
         return [f"{where}: presentation belongs to a test or a tab"]
     errors: list[str] = []
-    capability = presentation.get("capability")
-    if capability is not None and not any(
-        r["kind"] == "capability" and r["id"] == capability for r in rows
-    ):
-        errors.append(f"{where}: presentation capability {capability!r} is not a capability name")
     workloads = {r["id"] for r in rows if r["kind"] == "subsection"}
     if presentation.get("own_time_total") and row.get("parent") not in workloads:
         errors.append(f"{where}: only a workload test can draw its own time total")

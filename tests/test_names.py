@@ -459,7 +459,7 @@ def test_presentation_belongs_to_a_test_or_tab_and_resolves_its_references() -> 
             "kind": "test",
             "id": "previews",
             "name": "Previews",
-            "presentation": {"capability": "previews", "stage_labels": "names"},
+            "presentation": {"stage_labels": "names"},
         },
         {
             "row": 4,
@@ -471,14 +471,12 @@ def test_presentation_belongs_to_a_test_or_tab_and_resolves_its_references() -> 
         },
     ]
     assert not any("presentation" in error for error in _row_errors(rows, set()))
-    rows[2]["presentation"]["capability"] = "gone"
     rows[3]["parent"] = "elsewhere"
     errors = [
         error
         for error in _row_errors(rows, set())
         if "presentation" in error or "time total" in error
     ]
-    assert any("capability 'gone'" in error for error in errors)
     assert any("own time total" in error for error in errors)
     rows[0]["presentation"] = {"panel": "pause-resume"}
     assert any("belongs to a test or a tab" in error for error in _row_errors(rows, set()))

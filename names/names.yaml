@@ -270,7 +270,7 @@ names:
   - {row: 49, kind: "test", id: "read-4kib", name: "Read 4 KiB", parent: "files", document: "read-4kib"}
   - {row: 49, kind: "view", id: "files-read-write", name: "Read and Write", parent: "sandbox-operations", subtitle: "Times repeated requests that read/write a fixed incompressible payload to a sandbox file."}
   - {row: 50, kind: "tab", id: "previews", name: "Previews", parent: "sandbox-operations"}
-  - {row: 50, kind: "test", id: "previews", name: "Previews", parent: "previews", document: "previews", presentation: {capability: "previews", stage_labels: "names"}}
+  - {row: 50, kind: "test", id: "previews", name: "Previews", parent: "previews", document: "previews", presentation: {stage_labels: "names"}}
   - {row: 51, kind: "tab", id: "reconnect", name: "Reconnect", parent: "sandbox-operations"}
   - {row: 51, kind: "test", id: "reconnect", name: "Reconnect", parent: "reconnect", document: "reconnect"}
   - {row: 53, kind: "tab", id: "pause-resume", name: "Pause and Resume", parent: "sandbox-operations"}
